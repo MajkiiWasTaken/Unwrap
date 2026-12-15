@@ -19,13 +19,16 @@ class UnwrapApp extends StatelessWidget {
       darkTheme: AppTheme.build(Brightness.dark),
       themeMode: settings.themeMode,
       locale: settings.locale,
+      // An explicit choice wins, otherwise prefer Czech for Czech devices.
       localeListResolutionCallback: (locales, supportedLocales) {
         final selected = settings.locale;
         if (selected != null) return selected;
 
         final deviceLocales = locales ?? const <Locale>[];
         final isCzech = deviceLocales.any(
-          (locale) => locale.languageCode == 'cs' || locale.countryCode?.toUpperCase() == 'CZ',
+          (locale) =>
+              locale.languageCode == 'cs' ||
+              locale.countryCode?.toUpperCase() == 'CZ',
         );
 
         return isCzech ? const Locale('cs') : const Locale('en');

@@ -33,30 +33,47 @@ class _AuthScreenState extends State<AuthScreen> {
       setState(() => _error = 'passwordLength');
       return;
     }
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
-      final response = await http.post(
-        Uri.parse('$apiBase/api/v1/auth/${widget.register ? 'register' : 'login'}'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': _email.text.trim(),
-          'password': _password.text,
-          if (widget.register) 'display_name': _name.text.trim(),
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse(
+              '$apiBase/api/v1/auth/${widget.register ? 'register' : 'login'}',
+            ),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'email': _email.text.trim(),
+              'password': _password.text,
+              if (widget.register) 'display_name': _name.text.trim(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
       if (!mounted) return;
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final user = data['user'] as Map<String, dynamic>;
-        await saveSession(AuthSession(data['token'] as String,
-            user['display_name'] as String, user['email'] as String));
+        await saveSession(
+          AuthSession(
+            data['token'] as String,
+            user['display_name'] as String,
+            user['email'] as String,
+          ),
+        );
         if (!mounted) return;
         Navigator.pop(context, true);
         return;
       }
-      setState(() => _error = switch (response.statusCode) {
-        400 || 422 => 'input', 401 => 'credentials', 409 => 'exists', _ => 'server',
-      });
+      setState(
+        () => _error = switch (response.statusCode) {
+          400 || 422 => 'input',
+          401 => 'credentials',
+          409 => 'exists',
+          _ => 'server',
+        },
+      );
     } catch (_) {
       if (mounted) setState(() => _error = 'server');
     } finally {
@@ -78,40 +95,83 @@ class _AuthScreenState extends State<AuthScreen> {
     };
     return Scaffold(
       appBar: AppBar(),
-      body: SafeArea(child: Center(child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
-          Text(widget.register ? l.authRegister : l.signIn,
-            style: theme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
-          Text(widget.register ? l.authRegisterSubtitle : l.authLoginSubtitle),
-          const SizedBox(height: 32),
-          if (widget.register) ...[
-            TextField(controller: _name, enabled: !_busy,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l.authName)),
-            const SizedBox(height: 20),
-          ],
-          TextField(controller: _email, enabled: !_busy,
-            keyboardType: TextInputType.emailAddress, autocorrect: false,
-            decoration: InputDecoration(labelText: l.authEmail)),
-          const SizedBox(height: 20),
-          TextField(controller: _password, enabled: !_busy, obscureText: _hidden,
-            autocorrect: false, enableSuggestions: false,
-            decoration: InputDecoration(labelText: l.authPassword,
-              helperText: widget.register ? l.authPasswordHint : null,
-              suffixIcon: IconButton(onPressed: () => setState(() => _hidden = !_hidden),
-                icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined)))),
-          if (error != null) ...[
-            const SizedBox(height: 16),
-            Text(error, style: TextStyle(color: theme.colorScheme.error)),
-          ],
-          const SizedBox(height: 28),
-          FilledButton(onPressed: _busy ? null : _submit,
-            child: _busy ? const SizedBox(width: 20, height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.register ? l.authRegister : l.signIn)),
-        ]),
-      ))),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(24),
+              children: [
+                Text(
+                  widget.register ? l.authRegister : l.signIn,
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  widget.register
+                      ? l.authRegisterSubtitle
+                      : l.authLoginSubtitle,
+                ),
+                const SizedBox(height: 32),
+                if (widget.register) ...[
+                  TextField(
+                    controller: _name,
+                    enabled: !_busy,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(labelText: l.authName),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+                TextField(
+                  controller: _email,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
+                  decoration: InputDecoration(labelText: l.authEmail),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _password,
+                  enabled: !_busy,
+                  obscureText: _hidden,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    labelText: l.authPassword,
+                    helperText: widget.register ? l.authPasswordHint : null,
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(() => _hidden = !_hidden),
+                      icon: Icon(
+                        _hidden
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 16),
+                  Text(error, style: TextStyle(color: theme.colorScheme.error)),
+                ],
+                const SizedBox(height: 28),
+                FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: _busy
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(widget.register ? l.authRegister : l.signIn),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

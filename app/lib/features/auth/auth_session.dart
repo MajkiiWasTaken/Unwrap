@@ -24,6 +24,7 @@ const _sessionKey = 'unwrap.session.$apiBase';
 bool _restoring = false;
 int _generation = 0;
 
+/// Persist only the token in the system secure store, never the password.
 Future<void> saveSession(AuthSession session) async {
   _generation++;
   await _storage.write(key: _sessionKey, value: session.token);
@@ -31,6 +32,7 @@ Future<void> saveSession(AuthSession session) async {
   sessionRestoreFailed.value = false;
 }
 
+/// Verify the saved token with the server; transient failures retain it.
 Future<void> restoreSession() async {
   if (_restoring || authSession.value != null) return;
   _restoring = true;
@@ -42,10 +44,12 @@ Future<void> restoreSession() async {
       sessionRestoreFailed.value = false;
       return;
     }
-    final response = await http.get(
-      Uri.parse('$apiBase/api/v1/me'),
-      headers: {'Authorization': 'Bearer $token'},
-    ).timeout(const Duration(seconds: 5));
+    final response = await http
+        .get(
+          Uri.parse('$apiBase/api/v1/me'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 5));
     if (generation != _generation) return;
     if (response.statusCode == 401) {
       await _storage.delete(key: _sessionKey);
@@ -73,10 +77,12 @@ Future<void> restoreSession() async {
 Future<void> signOut() async {
   final session = authSession.value;
   if (session == null) return;
-  final response = await http.post(
-    Uri.parse('$apiBase/api/v1/auth/logout'),
-    headers: {'Authorization': 'Bearer ${session.token}'},
-  ).timeout(const Duration(seconds: 10));
+  final response = await http
+      .post(
+        Uri.parse('$apiBase/api/v1/auth/logout'),
+        headers: {'Authorization': 'Bearer ${session.token}'},
+      )
+      .timeout(const Duration(seconds: 10));
   if (response.statusCode != 204 && response.statusCode != 401) {
     throw StateError('Logout failed');
   }
