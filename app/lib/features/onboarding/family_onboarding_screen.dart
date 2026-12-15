@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../l10n/app_localizations.dart';
+import '../family/family_panel.dart';
 
 class FamilyOnboardingScreen extends StatelessWidget {
   const FamilyOnboardingScreen({
@@ -15,16 +16,31 @@ class FamilyOnboardingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    void preview() => showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.previewNotice),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.continueLabel),
+    void openFamily(String action) => Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (routeContext) => Scaffold(
+          appBar: AppBar(),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    FamilyPanel(
+                      initialAction: action,
+                      onCompleted: () {
+                        Navigator.pop(routeContext);
+                        settings.setOnboarded(true);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ],
+        ),
       ),
     );
     return Scaffold(
@@ -83,12 +99,12 @@ class FamilyOnboardingScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             FilledButton(
-                              onPressed: preview,
+                              onPressed: () => openFamily('create'),
                               child: Text(l10n.createFamily),
                             ),
                             const SizedBox(height: 24),
                             OutlinedButton(
-                              onPressed: preview,
+                              onPressed: () => openFamily('join'),
                               child: Text(l10n.joinFamily),
                             ),
                             const SizedBox(height: 24),

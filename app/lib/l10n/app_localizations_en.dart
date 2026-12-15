@@ -138,7 +138,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPassword => 'Password';
 
   @override
-  String get authPasswordHint => 'At least 12 characters';
+  String get authPasswordHint => 'At least 6 characters';
 
   @override
   String get authInvalidInput => 'Check your name, email and password.';
@@ -169,4 +169,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRetry => 'Try again';
+
+  @override
+  String get familyAccountRequired => 'Sign in to create or join a family.';
+
+  @override
+  String get familyInvite => 'Invite member';
+
+  @override
+  String get familyInviteHint => 'One-time code valid for 7 days.';
+
+  @override
+  String get familyCopy => 'Copy code';
+
+  @override
+  String get familyCode => 'Invitation code';
+
+  @override
+  String get familyName => 'Family name';
+
+  @override
+  String get familyLeave => 'Leave family';
+
+  @override
+  String get familyLeaveConfirm =>
+      'Are you sure you want to leave this family?';
+
+  @override
+  String get familyInvalidName => 'Enter a name of 1–80 characters.';
+
+  @override
+  String get familyInvalidInvite => 'This invitation is invalid or expired.';
+
+  @override
+  String get familyAlreadyMember => 'You are already a member.';
+
+  @override
+  String get familyEmpty => 'You are not in a family yet.';
+
+  @override
+  String get familyOwner => 'Owner';
+
+  @override
+  String get familyMember => 'Member';
 }

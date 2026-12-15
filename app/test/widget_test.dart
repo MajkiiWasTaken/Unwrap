@@ -5,6 +5,16 @@ import 'package:flutter/material.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('Dark theme is the default and explicit choices persist', () async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settings = SettingsController(preferences);
+    expect(settings.themeMode, ThemeMode.dark);
+    await settings.setTheme(ThemeMode.light);
+    expect(SettingsController(preferences).themeMode, ThemeMode.light);
+    await settings.setTheme(ThemeMode.system);
+    expect(SettingsController(preferences).themeMode, ThemeMode.system);
+  });
   test('Settings and wishes persist', () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();

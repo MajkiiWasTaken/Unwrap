@@ -350,7 +350,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'At least 12 characters'**
+  /// **'At least 6 characters'**
   String get authPasswordHint;
 
   /// No description provided for @authInvalidInput.
@@ -406,6 +406,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get authRetry;
+
+  /// No description provided for @familyAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create or join a family.'**
+  String get familyAccountRequired;
+
+  /// No description provided for @familyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite member'**
+  String get familyInvite;
+
+  /// No description provided for @familyInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code valid for 7 days.'**
+  String get familyInviteHint;
+
+  /// No description provided for @familyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get familyCopy;
+
+  /// No description provided for @familyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get familyCode;
+
+  /// No description provided for @familyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Family name'**
+  String get familyName;
+
+  /// No description provided for @familyLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave family'**
+  String get familyLeave;
+
+  /// No description provided for @familyLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to leave this family?'**
+  String get familyLeaveConfirm;
+
+  /// No description provided for @familyInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name of 1–80 characters.'**
+  String get familyInvalidName;
+
+  /// No description provided for @familyInvalidInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is invalid or expired.'**
+  String get familyInvalidInvite;
+
+  /// No description provided for @familyAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already a member.'**
+  String get familyAlreadyMember;
+
+  /// No description provided for @familyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a family yet.'**
+  String get familyEmpty;
+
+  /// No description provided for @familyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get familyOwner;
+
+  /// No description provided for @familyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get familyMember;
 }
 
 class _AppLocalizationsDelegate

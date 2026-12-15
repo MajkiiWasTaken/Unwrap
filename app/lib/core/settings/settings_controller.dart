@@ -7,7 +7,7 @@ class SettingsController extends ChangeNotifier {
 
   ThemeMode get themeMode => ThemeMode.values.firstWhere(
     (mode) => mode.name == _preferences.getString('theme'),
-    orElse: () => ThemeMode.system,
+    orElse: () => ThemeMode.dark,
   );
   Locale? get locale {
     final value = _preferences.getString('language');

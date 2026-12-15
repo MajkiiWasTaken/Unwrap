@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_screen.dart';
 import '../auth/auth_session.dart';
+import '../family/family_panel.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.settings});
@@ -133,7 +134,7 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
       _Placeholder(icon: Icons.search, text: l10n.searchProducts),
-      _Placeholder(icon: Icons.people_outline, text: l10n.previewNotice),
+      const FamilyPanel(),
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

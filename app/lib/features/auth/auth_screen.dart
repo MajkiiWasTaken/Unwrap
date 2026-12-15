@@ -29,6 +29,10 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    if (widget.register && _password.text.runes.length < 6) {
+      setState(() => _error = 'passwordLength');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -82,6 +86,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final error = switch (_error) {
+      'passwordLength' => l.authPasswordHint,
       'input' => l.authInvalidInput,
       'credentials' => l.authInvalidCredentials,
       'exists' => l.authEmailExists,

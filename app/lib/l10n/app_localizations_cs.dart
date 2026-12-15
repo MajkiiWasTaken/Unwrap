@@ -138,7 +138,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get authPassword => 'Heslo';
 
   @override
-  String get authPasswordHint => 'Alespoň 12 znaků';
+  String get authPasswordHint => 'Alespoň 6 znaků';
 
   @override
   String get authInvalidInput => 'Zkontrolujte jméno, e-mail a heslo.';
@@ -169,4 +169,47 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get authRetry => 'Zkusit znovu';
+
+  @override
+  String get familyAccountRequired =>
+      'Pro vytvoření rodiny nebo připojení se přihlaste.';
+
+  @override
+  String get familyInvite => 'Pozvat člena';
+
+  @override
+  String get familyInviteHint => 'Jednorázový kód platí 7 dní.';
+
+  @override
+  String get familyCopy => 'Kopírovat kód';
+
+  @override
+  String get familyCode => 'Kód pozvánky';
+
+  @override
+  String get familyName => 'Název rodiny';
+
+  @override
+  String get familyLeave => 'Opustit rodinu';
+
+  @override
+  String get familyLeaveConfirm => 'Opravdu chcete opustit tuto rodinu?';
+
+  @override
+  String get familyInvalidName => 'Zadejte název o délce 1–80 znaků.';
+
+  @override
+  String get familyInvalidInvite => 'Pozvánka je neplatná nebo vypršela.';
+
+  @override
+  String get familyAlreadyMember => 'Již jste členem této rodiny.';
+
+  @override
+  String get familyEmpty => 'Zatím nejste členem žádné rodiny.';
+
+  @override
+  String get familyOwner => 'Vlastník';
+
+  @override
+  String get familyMember => 'Člen';
 }

@@ -1,38 +1,23 @@
-# Unwrap 0.2.0 — local authentication preview
+# Unwrap 0.3.1 — Dark default and password minimum
 
-Extract over the existing project. No Git or generated platform files are included.
+Cumulative source overlay for the existing Flutter and Rust project. Back up or commit local changes before extracting. Does not contain generated platform projects, Git metadata, lockfiles, database credentials or build artifacts.
 
-## Database and API (Bash)
+## Fish shell
 
-Use a new local database only. Install Docker and Compose first.
+From the repository root, extract the archive. Keep the existing deploy/.env and PostgreSQL volume.
 
-```bash
-cd ~/Projects/Unwrap
-export UNWRAP_DB_PASSWORD=$(openssl rand -hex 24)
-printf 'UNWRAP_DB_PASSWORD=%s\n' "$UNWRAP_DB_PASSWORD" > deploy/.env
-chmod 600 deploy/.env
-
+```fish
 docker compose --env-file deploy/.env -f deploy/compose.auth.yml up -d --wait
-export DATABASE_URL="postgres://unwrap:${UNWRAP_DB_PASSWORD}@127.0.0.1:5433/unwrap"
-cd server
-cargo fmt
-cargo run
+set -gx UNWRAP_DB_PASSWORD (string replace 'UNWRAP_DB_PASSWORD=' '' (grep '^UNWRAP_DB_PASSWORD=' deploy/.env))
+set -gx DATABASE_URL "postgres://unwrap:$UNWRAP_DB_PASSWORD@127.0.0.1:5433/unwrap"
 ```
 
-Generate the password once only. For subsequent runs load it with `source deploy/.env` from the repository root before exporting DATABASE_URL. Never commit deploy/.env.
+The command above reads the existing hex password without sourcing the dotenv file. Stop the old backend, then run `cargo fmt` and `cargo run` from server/. Migration 0003 is applied automatically. In a separate terminal, from app/, run `flutter pub get`, `flutter gen-l10n`, `dart format lib test`, `flutter analyze`, `flutter test`, and `flutter run -d linux`.
 
-## App (separate terminal)
+New installations default to dark mode; explicitly saved appearance settings are preserved. Registration accepts passwords of at least six Unicode code points; existing accounts and sessions are unaffected. Short passwords are not recommended for production.
 
-```bash
-cd ~/Projects/Unwrap/app
-flutter pub get
-flutter gen-l10n
-dart format lib test
-flutter analyze
-flutter test
-flutter run -d linux
-```
+## Acceptance checks
 
-Existing users can register/login from Profile. Account session is memory-only; restarting requires login again. Wishes remain device-local, not account-scoped. Do not use shared devices with real personal data in this preview.
+Create a family using account A, generate an invitation, sign out, sign in with account B, join with the code, refresh the family list, verify both members are listed. Try reusing the invitation with account C (must fail). Verify B cannot generate invitations, can leave, and no longer sees the family. Verify persistence after backend restart. Test both languages and themes.
 
-Local HTTP only; do not expose this service publicly. Production requires HTTPS, rate limiting, email verification, password reset, secure token persistence, account deletion, and additional tests. Android/iOS networking is not configured in this patch. Family onboarding remains a placeholder.
+Owners cannot leave yet; transfer, deletion and removal of other members are deferred. Wishes remain local and are not yet shared with families. No production deployment security changes. Compilation and integration tests must be run on the development machine.
