@@ -16,7 +16,9 @@ families and friends together through meaningful gifting.
 
 </div>
 
-## About
+---
+
+### About
 
 Unwrap is a modern wishlist and gift planning application
 designed to make gifting easier, more personal, and more
@@ -25,7 +27,9 @@ meaningful.
 Create private family groups, share your wishes, discover
 products, and coordinate gifts without spoiling the surprise.
 
-## Platforms
+---
+
+### Platforms
 
 | Platform | Status |
 |----------|--------|
@@ -34,7 +38,7 @@ products, and coordinate gifts without spoiling the surprise.
 | Linux    | Development only |
 | Web      | Planned |
 
-## Technology Stack
+### Technology Stack
 
 | Component | Technology |
 |-----------|------------|
@@ -45,7 +49,9 @@ products, and coordinate gifts without spoiling the surprise.
 | API | REST |
 | Deployment | Docker |
 
-## Getting Started
+---
+
+### Getting Started
 
 ### Prerequisites
 
@@ -70,7 +76,9 @@ flutter pub get
 flutter run
 ```
 
-## Design System
+---
+
+### Design System
 
 Unwrap follows a minimal, warm, and timeless design philosophy.
 
@@ -84,7 +92,9 @@ Unwrap follows a minimal, warm, and timeless design philosophy.
 
 **Typography:** Manrope
 
-## Development Status
+---
+
+### Development Status
 
 Unwrap is currently in early development.
 
@@ -93,21 +103,23 @@ privacy, simplicity, accessibility, and cross-platform consistency.
 
 Features and architecture may change during development.
 
-## Contributing
+---
+
+### Contributing
 
 Contributions, suggestions, and bug reports are welcome.
 
 Feel free to open an issue or submit a pull request.
 
-## License
+---
+
+### License
 
 This project is licensed under the MIT License.
 
 See the [LICENSE](LICENSE) file for details.
 
-## Author
-
-**Michal Švrček**
+### Author: **Michal Švrček**
 
 ---
 
