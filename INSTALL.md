@@ -1,9 +1,0 @@
-# Unwrap 0.4.1 — Wish editor and photos
-
-Cumulative overlay based on 0.4.0. Stop the Flutter app and Rust server, commit or back up local changes, and extract the ZIP at the repository root. Existing platform projects, credentials, Git metadata and database volume are not replaced. Back up the database before migration: 0005 adds photo storage and permanently removes priority values. Existing wishes and legacy image URLs are retained.
-
-From the root: `bash scripts/dev-start.sh`. In a second terminal: `bash scripts/dev-app.sh`. Run `cargo check` in server and `flutter analyze` / `flutter test` in app. On iOS, run `python3 scripts/setup-ios-photos.py` once before building to add the photo-library usage string. Android uses the image_picker gallery flow; Linux uses the file chooser. Mobile builds and gallery access require testing on actual devices. Guest wishes remain simple local text entries.
-
-Photos are optional, selected from the device, converted to JPEG (up to 1600 px per side, 2 MB), and uploaded with the wish. The database stores photo bytes, not local file paths. The photo endpoint checks the same visibility rules as the wishlist. Existing legacy URLs can still be previewed explicitly, replaced or removed. No new image URL input. Product links remain optional. Unsupported formats may need conversion to JPEG or PNG. This is a local development build; enforce HTTPS before production.
-
-Acceptance: create/edit/delete a wish with and without a photo; replace/remove an existing photo; restart and verify persistence; verify other family members can see shared photos and unrelated accounts cannot retrieve them; test pending recipients, Czech and English, dark/light modes, and cancel picker. No priority field or priority sorting remains. No compilation or runtime test was possible in the packaging environment.
