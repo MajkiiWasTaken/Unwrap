@@ -117,4 +117,56 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get searchProducts => 'Vyhledávání produktů připravujeme.';
+
+  @override
+  String get authRegister => 'Vytvořit účet';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Sdílejte přání s lidmi, na kterých vám záleží.';
+
+  @override
+  String get authLoginSubtitle => 'Vítejte zpět v Unwrap.';
+
+  @override
+  String get authName => 'Jméno';
+
+  @override
+  String get authEmail => 'E-mail';
+
+  @override
+  String get authPassword => 'Heslo';
+
+  @override
+  String get authPasswordHint => 'Alespoň 12 znaků';
+
+  @override
+  String get authInvalidInput => 'Zkontrolujte jméno, e-mail a heslo.';
+
+  @override
+  String get authInvalidCredentials => 'Nesprávný e-mail nebo heslo.';
+
+  @override
+  String get authEmailExists => 'Tento e-mail je již registrován.';
+
+  @override
+  String get authServerError =>
+      'Požadavek se nepodařilo dokončit. Zkontrolujte připojení k serveru.';
+
+  @override
+  String get authGuest => 'Pokračovat bez účtu';
+
+  @override
+  String get authSignOut => 'Odhlásit se';
+
+  @override
+  String get authLocalNotice =>
+      'Přání se zatím ukládají lokálně v tomto zařízení.';
+
+  @override
+  String get authRestoreFailed =>
+      'Uložené přihlášení se nepodařilo ověřit. Zkuste to znovu.';
+
+  @override
+  String get authRetry => 'Zkusit znovu';
 }

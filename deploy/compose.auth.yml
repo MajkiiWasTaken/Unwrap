@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: unwrap
+      POSTGRES_USER: unwrap
+      POSTGRES_PASSWORD: ${UNWRAP_DB_PASSWORD:?Set UNWRAP_DB_PASSWORD}
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - unwrap_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U unwrap -d unwrap']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  unwrap_postgres:

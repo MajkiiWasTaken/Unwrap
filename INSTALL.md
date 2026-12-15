@@ -1,6 +1,27 @@
-# Unwrap v0.1.0 — Foundation
+# Unwrap 0.2.0 — local authentication preview
 
-Extract into the existing Unwrap repository root. The archive overwrites app/pubspec.yaml, app/lib/main.dart, and the default test, and adds modular source files. It does not contain .git, native platform scaffolding or the backend. Dependencies are intentionally limited to the packages used here.
+Extract over the existing project. No Git or generated platform files are included.
+
+## Database and API (Bash)
+
+Use a new local database only. Install Docker and Compose first.
+
+```bash
+cd ~/Projects/Unwrap
+export UNWRAP_DB_PASSWORD=$(openssl rand -hex 24)
+printf 'UNWRAP_DB_PASSWORD=%s\n' "$UNWRAP_DB_PASSWORD" > deploy/.env
+chmod 600 deploy/.env
+
+docker compose --env-file deploy/.env -f deploy/compose.auth.yml up -d --wait
+export DATABASE_URL="postgres://unwrap:${UNWRAP_DB_PASSWORD}@127.0.0.1:5433/unwrap"
+cd server
+cargo fmt
+cargo run
+```
+
+Generate the password once only. For subsequent runs load it with `source deploy/.env` from the repository root before exporting DATABASE_URL. Never commit deploy/.env.
+
+## App (separate terminal)
 
 ```bash
 cd ~/Projects/Unwrap/app
@@ -12,4 +33,6 @@ flutter test
 flutter run -d linux
 ```
 
-This is a local preview. Sign-in, family creation/joining, product search, secret reservations and the server are not implemented. Settings and plain-text wishes persist locally. Google Fonts loads Manrope at runtime. Flutter SDK was unavailable in the packaging environment; compilation and tests must be run locally.
+Existing users can register/login from Profile. Account session is memory-only; restarting requires login again. Wishes remain device-local, not account-scoped. Do not use shared devices with real personal data in this preview.
+
+Local HTTP only; do not expose this service publicly. Production requires HTTPS, rate limiting, email verification, password reset, secure token persistence, account deletion, and additional tests. Android/iOS networking is not configured in this patch. Family onboarding remains a placeholder.

@@ -1,0 +1,91 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+const apiBase = String.fromEnvironment(
+  'UNWRAP_API_URL',
+  defaultValue: 'http://127.0.0.1:8080',
+);
+
+class AuthSession {
+  const AuthSession(this.token, this.name, this.email);
+
+  final String token;
+  final String name;
+  final String email;
+}
+
+final authSession = ValueNotifier<AuthSession?>(null);
+final sessionRestoreFailed = ValueNotifier<bool>(false);
+const _storage = FlutterSecureStorage();
+const _sessionKey = 'unwrap.session.$apiBase';
+bool _restoring = false;
+int _generation = 0;
+
+Future<void> saveSession(AuthSession session) async {
+  _generation++;
+  await _storage.write(key: _sessionKey, value: session.token);
+  authSession.value = session;
+  sessionRestoreFailed.value = false;
+}
+
+Future<void> restoreSession() async {
+  if (_restoring || authSession.value != null) return;
+  _restoring = true;
+  final generation = _generation;
+  try {
+    final token = await _storage.read(key: _sessionKey);
+    if (generation != _generation) return;
+    if (token == null) {
+      sessionRestoreFailed.value = false;
+      return;
+    }
+    final response = await http
+        .get(
+          Uri.parse('$apiBase/api/v1/me'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 5));
+    if (generation != _generation) return;
+    if (response.statusCode == 401) {
+      await _storage.delete(key: _sessionKey);
+      sessionRestoreFailed.value = false;
+      return;
+    }
+    if (response.statusCode != 200) {
+      throw StateError('Session verification failed');
+    }
+    final user = jsonDecode(response.body) as Map<String, dynamic>;
+    authSession.value = AuthSession(
+      token,
+      user['display_name'] as String,
+      user['email'] as String,
+    );
+    sessionRestoreFailed.value = false;
+  } catch (_) {
+    // Keep the token on transient network or storage errors.
+    if (generation == _generation) sessionRestoreFailed.value = true;
+  } finally {
+    _restoring = false;
+  }
+}
+
+Future<void> signOut() async {
+  final session = authSession.value;
+  if (session == null) return;
+  final response = await http
+      .post(
+        Uri.parse('$apiBase/api/v1/auth/logout'),
+        headers: {'Authorization': 'Bearer ${session.token}'},
+      )
+      .timeout(const Duration(seconds: 10));
+  if (response.statusCode != 204 && response.statusCode != 401) {
+    throw StateError('Logout failed');
+  }
+  _generation++;
+  await _storage.delete(key: _sessionKey);
+  authSession.value = null;
+  sessionRestoreFailed.value = false;
+}

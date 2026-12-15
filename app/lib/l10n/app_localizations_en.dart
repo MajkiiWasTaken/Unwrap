@@ -117,4 +117,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchProducts => 'Product discovery is coming soon.';
+
+  @override
+  String get authRegister => 'Create an account';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Start sharing wishes with the people you love.';
+
+  @override
+  String get authLoginSubtitle => 'Welcome back to Unwrap.';
+
+  @override
+  String get authName => 'Name';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authPasswordHint => 'At least 12 characters';
+
+  @override
+  String get authInvalidInput => 'Check your name, email and password.';
+
+  @override
+  String get authInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get authEmailExists => 'This email is already registered.';
+
+  @override
+  String get authServerError =>
+      'Could not complete the request. Check the server connection.';
+
+  @override
+  String get authGuest => 'Continue without an account';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String get authLocalNotice =>
+      'Wishes are still stored locally on this device.';
+
+  @override
+  String get authRestoreFailed =>
+      'Could not verify the saved session. Please try again.';
+
+  @override
+  String get authRetry => 'Try again';
 }

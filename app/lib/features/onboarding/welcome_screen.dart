@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/unwrap_logo.dart';
 import 'family_onboarding_screen.dart';
+import '../auth/auth_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, required this.settings});
@@ -14,6 +15,19 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _family = false;
+  Future<void> _authenticate(bool register) async {
+    final success = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => AuthScreen(register: register)),
+    );
+    if (!mounted || success != true) return;
+    if (register) {
+      setState(() => _family = true);
+    } else {
+      await widget.settings.setOnboarded(true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -88,28 +102,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   backgroundColor: AppColors.sand,
                                   foregroundColor: AppColors.forest,
                                 ),
-                                onPressed: () => setState(() => _family = true),
+                                onPressed: () => _authenticate(true),
                                 child: Text(l10n.getStarted),
                               ),
                             ),
                             const SizedBox(height: 12),
                             TextButton(
-                              onPressed: () => showDialog<void>(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  content: Text(l10n.previewNotice),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text(l10n.continueLabel),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              onPressed: () => _authenticate(false),
                               child: Text(
                                 '${l10n.alreadyHaveAccount} ${l10n.signIn}',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(color: AppColors.sand),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () => setState(() => _family = true),
+                              child: Text(
+                                l10n.authGuest,
+                                style: const TextStyle(color: AppColors.ivory),
                               ),
                             ),
                           ],

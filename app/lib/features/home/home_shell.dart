@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_screen.dart';
+import '../auth/auth_session.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.settings});
@@ -135,6 +137,72 @@ class _HomeShellState extends State<HomeShell> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ValueListenableBuilder<AuthSession?>(
+            valueListenable: authSession,
+            builder: (context, account, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: sessionRestoreFailed,
+                  builder: (context, failed, _) => failed && account == null
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(l10n.authRestoreFailed),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: restoreSession,
+                              child: Text(l10n.authRetry),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                if (account != null) ...[
+                  Text(account.name, style: theme.textTheme.titleLarge),
+                  Text(account.email),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () async {
+                      try {
+                        await signOut();
+                      } catch (_) {
+                        if (context.mounted)
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.authServerError)),
+                          );
+                      }
+                    },
+                    child: Text(l10n.authSignOut),
+                  ),
+                ] else ...[
+                  FilledButton(
+                    onPressed: () => Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AuthScreen(register: false),
+                      ),
+                    ),
+                    child: Text(l10n.signIn),
+                  ),
+                  const SizedBox(height: 20),
+                  OutlinedButton(
+                    onPressed: () => Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AuthScreen(register: true),
+                      ),
+                    ),
+                    child: Text(l10n.authRegister),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Text(l10n.authLocalNotice),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
           Text(l10n.appearance, style: theme.textTheme.titleLarge),
           const SizedBox(height: 12),
           DropdownButtonFormField<ThemeMode>(

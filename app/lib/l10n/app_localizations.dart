@@ -310,6 +310,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product discovery is coming soon.'**
   String get searchProducts;
+
+  /// No description provided for @authRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authRegister;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sharing wishes with the people you love.'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back to Unwrap.'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get authName;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 12 characters'**
+  String get authPasswordHint;
+
+  /// No description provided for @authInvalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your name, email and password.'**
+  String get authInvalidInput;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authEmailExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered.'**
+  String get authEmailExists;
+
+  /// No description provided for @authServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the request. Check the server connection.'**
+  String get authServerError;
+
+  /// No description provided for @authGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get authGuest;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @authLocalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishes are still stored locally on this device.'**
+  String get authLocalNotice;
+
+  /// No description provided for @authRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the saved session. Please try again.'**
+  String get authRestoreFailed;
+
+  /// No description provided for @authRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get authRetry;
 }
 
 class _AppLocalizationsDelegate

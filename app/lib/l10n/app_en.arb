@@ -35,5 +35,21 @@
   "cancel": "Cancel",
   "noWishes": "No wishes yet",
   "removeWish": "Remove wish",
-  "searchProducts": "Product discovery is coming soon."
+  "searchProducts": "Product discovery is coming soon.",
+  "authRegister": "Create an account",
+  "authRegisterSubtitle": "Start sharing wishes with the people you love.",
+  "authLoginSubtitle": "Welcome back to Unwrap.",
+  "authName": "Name",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authPasswordHint": "At least 12 characters",
+  "authInvalidInput": "Check your name, email and password.",
+  "authInvalidCredentials": "Incorrect email or password.",
+  "authEmailExists": "This email is already registered.",
+  "authServerError": "Could not complete the request. Check the server connection.",
+  "authGuest": "Continue without an account",
+  "authSignOut": "Sign out",
+  "authLocalNotice": "Wishes are still stored locally on this device.",
+  "authRestoreFailed": "Could not verify the saved session. Please try again.",
+  "authRetry": "Try again"
 }

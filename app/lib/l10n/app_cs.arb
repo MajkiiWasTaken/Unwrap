@@ -35,5 +35,21 @@
   "cancel": "Zrušit",
   "noWishes": "Zatím žádná přání",
   "removeWish": "Odstranit přání",
-  "searchProducts": "Vyhledávání produktů připravujeme."
+  "searchProducts": "Vyhledávání produktů připravujeme.",
+  "authRegister": "Vytvořit účet",
+  "authRegisterSubtitle": "Sdílejte přání s lidmi, na kterých vám záleží.",
+  "authLoginSubtitle": "Vítejte zpět v Unwrap.",
+  "authName": "Jméno",
+  "authEmail": "E-mail",
+  "authPassword": "Heslo",
+  "authPasswordHint": "Alespoň 12 znaků",
+  "authInvalidInput": "Zkontrolujte jméno, e-mail a heslo.",
+  "authInvalidCredentials": "Nesprávný e-mail nebo heslo.",
+  "authEmailExists": "Tento e-mail je již registrován.",
+  "authServerError": "Požadavek se nepodařilo dokončit. Zkontrolujte připojení k serveru.",
+  "authGuest": "Pokračovat bez účtu",
+  "authSignOut": "Odhlásit se",
+  "authLocalNotice": "Přání se zatím ukládají lokálně v tomto zařízení.",
+  "authRestoreFailed": "Uložené přihlášení se nepodařilo ověřit. Zkuste to znovu.",
+  "authRetry": "Zkusit znovu"
 }
