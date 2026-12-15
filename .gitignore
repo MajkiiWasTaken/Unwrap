@@ -4,3 +4,10 @@
 .env
 .env.*
 !.env.example
+
+# Build artifacts
+**/target/
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/coverage/

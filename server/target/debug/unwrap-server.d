@@ -1,1 +1,0 @@
-/home/majkii/Projects/Unwrap/server/target/debug/unwrap-server: /home/majkii/Projects/Unwrap/database/migrations/0001_accounts.sql /home/majkii/Projects/Unwrap/database/migrations/0002_session_lifetime.sql /home/majkii/Projects/Unwrap/server/src/auth.rs /home/majkii/Projects/Unwrap/server/src/main.rs
