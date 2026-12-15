@@ -160,8 +160,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignOut => 'Sign out';
 
   @override
-  String get authLocalNotice =>
-      'Wishes are still stored locally on this device.';
+  String get authLocalNotice => 'Local guest wishes are kept separately.';
 
   @override
   String get authRestoreFailed =>
@@ -212,4 +211,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyMember => 'Member';
+
+  @override
+  String get familyWishes => 'Family wishes';
+
+  @override
+  String get wishPrivate => 'Private wish';
+
+  @override
+  String get wishEdit => 'Edit wish';
+
+  @override
+  String get wishDeleteConfirm => 'Remove this wish permanently?';
+
+  @override
+  String get wishPending => 'Pending';
+
+  @override
+  String get wishInvitation => 'You were invited to share this wish.';
+
+  @override
+  String get wishAccept => 'Accept';
+
+  @override
+  String get wishDecline => 'Decline';
+
+  @override
+  String get wishPrice => 'Price (optional)';
+
+  @override
+  String get wishCurrency => 'Currency';
+
+  @override
+  String get wishNote => 'Note';
+
+  @override
+  String get wishLink => 'Product link';
+
+  @override
+  String get wishImage => 'Photo';
+
+  @override
+  String get wishInvalid => 'Check this value.';
+
+  @override
+  String get wishShared => 'Shared wish';
+
+  @override
+  String get wishSharedHint =>
+      'Selected members must accept. Editing asks them to confirm again.';
+
+  @override
+  String get wishLocal => 'Local guest wishes are kept separately.';
+
+  @override
+  String get wishPreviewImage => 'Load image';
+
+  @override
+  String get wishChoosePhoto => 'Choose a photo';
+
+  @override
+  String get wishPhotoOptional => 'Optional · from your device';
+
+  @override
+  String get wishChangePhoto => 'Change photo';
+
+  @override
+  String get wishRemovePhoto => 'Remove photo';
+
+  @override
+  String get wishPhotoError => 'Could not load the photo. Try a JPEG or PNG.';
+
+  @override
+  String get wishVisibility => 'Who can see this wish?';
 }

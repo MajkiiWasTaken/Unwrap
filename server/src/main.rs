@@ -1,5 +1,6 @@
 mod auth;
 mod families;
+mod wishes;
 
 use axum::{Router, routing::{get, post}};
 use sqlx::postgres::PgPoolOptions;
@@ -19,6 +20,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/families/join", post(families::join))
         .route("/api/v1/families/{id}/invites", post(families::invite))
         .route("/api/v1/families/{id}/leave", post(families::leave))
+        .route("/api/v1/wishes", get(wishes::list).post(wishes::create).layer(axum::extract::DefaultBodyLimit::max(3 * 1024 * 1024)))
+        .route("/api/v1/wishes/{id}", axum::routing::put(wishes::update).delete(wishes::remove).layer(axum::extract::DefaultBodyLimit::max(3 * 1024 * 1024)))
+        .route("/api/v1/wishes/{id}/photo", get(wishes::photo))
+        .route("/api/v1/wishes/{id}/decision", post(wishes::decide))
         .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
         .with_state(pool);
     let address = std::env::var("UNWRAP_BIND").unwrap_or_else(|_| "127.0.0.1:8080".into());

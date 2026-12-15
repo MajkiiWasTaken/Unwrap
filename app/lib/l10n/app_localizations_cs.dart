@@ -160,8 +160,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get authSignOut => 'Odhlásit se';
 
   @override
-  String get authLocalNotice =>
-      'Přání se zatím ukládají lokálně v tomto zařízení.';
+  String get authLocalNotice => 'Lokální přání hosta zůstávají oddělená.';
 
   @override
   String get authRestoreFailed =>
@@ -212,4 +211,78 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get familyMember => 'Člen';
+
+  @override
+  String get familyWishes => 'Přání rodiny';
+
+  @override
+  String get wishPrivate => 'Soukromé přání';
+
+  @override
+  String get wishEdit => 'Upravit přání';
+
+  @override
+  String get wishDeleteConfirm => 'Opravdu trvale odstranit toto přání?';
+
+  @override
+  String get wishPending => 'Čeká na potvrzení';
+
+  @override
+  String get wishInvitation => 'Někdo tě pozval ke společnému přání.';
+
+  @override
+  String get wishAccept => 'Přijmout';
+
+  @override
+  String get wishDecline => 'Odmítnout';
+
+  @override
+  String get wishPrice => 'Cena (nepovinná)';
+
+  @override
+  String get wishCurrency => 'Měna';
+
+  @override
+  String get wishNote => 'Poznámka';
+
+  @override
+  String get wishLink => 'Odkaz na produkt';
+
+  @override
+  String get wishImage => 'Fotografie';
+
+  @override
+  String get wishInvalid => 'Zkontroluj tuto hodnotu.';
+
+  @override
+  String get wishShared => 'Společné přání';
+
+  @override
+  String get wishSharedHint =>
+      'Vybraní členové musí přání potvrdit. Úprava vyžaduje nové potvrzení.';
+
+  @override
+  String get wishLocal => 'Lokální přání hosta zůstávají oddělená.';
+
+  @override
+  String get wishPreviewImage => 'Načíst obrázek';
+
+  @override
+  String get wishChoosePhoto => 'Vybrat fotografii';
+
+  @override
+  String get wishPhotoOptional => 'Volitelné · ze zařízení';
+
+  @override
+  String get wishChangePhoto => 'Změnit fotografii';
+
+  @override
+  String get wishRemovePhoto => 'Odstranit fotografii';
+
+  @override
+  String get wishPhotoError =>
+      'Fotografii se nepodařilo načíst. Zkuste JPEG nebo PNG.';
+
+  @override
+  String get wishVisibility => 'Kdo uvidí toto přání?';
 }

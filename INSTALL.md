@@ -1,23 +1,9 @@
-# Unwrap 0.3.1 — Dark default and password minimum
+# Unwrap 0.4.1 — Wish editor and photos
 
-Cumulative source overlay for the existing Flutter and Rust project. Back up or commit local changes before extracting. Does not contain generated platform projects, Git metadata, lockfiles, database credentials or build artifacts.
+Cumulative overlay based on 0.4.0. Stop the Flutter app and Rust server, commit or back up local changes, and extract the ZIP at the repository root. Existing platform projects, credentials, Git metadata and database volume are not replaced. Back up the database before migration: 0005 adds photo storage and permanently removes priority values. Existing wishes and legacy image URLs are retained.
 
-## Fish shell
+From the root: `bash scripts/dev-start.sh`. In a second terminal: `bash scripts/dev-app.sh`. Run `cargo check` in server and `flutter analyze` / `flutter test` in app. On iOS, run `python3 scripts/setup-ios-photos.py` once before building to add the photo-library usage string. Android uses the image_picker gallery flow; Linux uses the file chooser. Mobile builds and gallery access require testing on actual devices. Guest wishes remain simple local text entries.
 
-From the repository root, extract the archive. Keep the existing deploy/.env and PostgreSQL volume.
+Photos are optional, selected from the device, converted to JPEG (up to 1600 px per side, 2 MB), and uploaded with the wish. The database stores photo bytes, not local file paths. The photo endpoint checks the same visibility rules as the wishlist. Existing legacy URLs can still be previewed explicitly, replaced or removed. No new image URL input. Product links remain optional. Unsupported formats may need conversion to JPEG or PNG. This is a local development build; enforce HTTPS before production.
 
-```fish
-docker compose --env-file deploy/.env -f deploy/compose.auth.yml up -d --wait
-set -gx UNWRAP_DB_PASSWORD (string replace 'UNWRAP_DB_PASSWORD=' '' (grep '^UNWRAP_DB_PASSWORD=' deploy/.env))
-set -gx DATABASE_URL "postgres://unwrap:$UNWRAP_DB_PASSWORD@127.0.0.1:5433/unwrap"
-```
-
-The command above reads the existing hex password without sourcing the dotenv file. Stop the old backend, then run `cargo fmt` and `cargo run` from server/. Migration 0003 is applied automatically. In a separate terminal, from app/, run `flutter pub get`, `flutter gen-l10n`, `dart format lib test`, `flutter analyze`, `flutter test`, and `flutter run -d linux`.
-
-New installations default to dark mode; explicitly saved appearance settings are preserved. Registration accepts passwords of at least six Unicode code points; existing accounts and sessions are unaffected. Short passwords are not recommended for production.
-
-## Acceptance checks
-
-Create a family using account A, generate an invitation, sign out, sign in with account B, join with the code, refresh the family list, verify both members are listed. Try reusing the invitation with account C (must fail). Verify B cannot generate invitations, can leave, and no longer sees the family. Verify persistence after backend restart. Test both languages and themes.
-
-Owners cannot leave yet; transfer, deletion and removal of other members are deferred. Wishes remain local and are not yet shared with families. No production deployment security changes. Compilation and integration tests must be run on the development machine.
+Acceptance: create/edit/delete a wish with and without a photo; replace/remove an existing photo; restart and verify persistence; verify other family members can see shared photos and unrelated accounts cannot retrieve them; test pending recipients, Czech and English, dark/light modes, and cancel picker. No priority field or priority sorting remains. No compilation or runtime test was possible in the packaging environment.

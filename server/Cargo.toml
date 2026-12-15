@@ -1,6 +1,6 @@
 [package]
 name = "unwrap-server"
-version = "0.3.1"
+version = "0.4.1"
 edition = "2024"
 
 [dependencies]
@@ -14,3 +14,5 @@ argon2 = { version = "0.5", features = ["std"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
 sha2 = "0.10"
 hex = "0.4"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }

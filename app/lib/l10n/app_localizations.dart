@@ -392,7 +392,7 @@ abstract class AppLocalizations {
   /// No description provided for @authLocalNotice.
   ///
   /// In en, this message translates to:
-  /// **'Wishes are still stored locally on this device.'**
+  /// **'Local guest wishes are kept separately.'**
   String get authLocalNotice;
 
   /// No description provided for @authRestoreFailed.
@@ -490,6 +490,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Member'**
   String get familyMember;
+
+  /// No description provided for @familyWishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Family wishes'**
+  String get familyWishes;
+
+  /// No description provided for @wishPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private wish'**
+  String get wishPrivate;
+
+  /// No description provided for @wishEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit wish'**
+  String get wishEdit;
+
+  /// No description provided for @wishDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this wish permanently?'**
+  String get wishDeleteConfirm;
+
+  /// No description provided for @wishPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get wishPending;
+
+  /// No description provided for @wishInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'You were invited to share this wish.'**
+  String get wishInvitation;
+
+  /// No description provided for @wishAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get wishAccept;
+
+  /// No description provided for @wishDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get wishDecline;
+
+  /// No description provided for @wishPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (optional)'**
+  String get wishPrice;
+
+  /// No description provided for @wishCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get wishCurrency;
+
+  /// No description provided for @wishNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get wishNote;
+
+  /// No description provided for @wishLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Product link'**
+  String get wishLink;
+
+  /// No description provided for @wishImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get wishImage;
+
+  /// No description provided for @wishInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value.'**
+  String get wishInvalid;
+
+  /// No description provided for @wishShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared wish'**
+  String get wishShared;
+
+  /// No description provided for @wishSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected members must accept. Editing asks them to confirm again.'**
+  String get wishSharedHint;
+
+  /// No description provided for @wishLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local guest wishes are kept separately.'**
+  String get wishLocal;
+
+  /// No description provided for @wishPreviewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Load image'**
+  String get wishPreviewImage;
+
+  /// No description provided for @wishChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get wishChoosePhoto;
+
+  /// No description provided for @wishPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · from your device'**
+  String get wishPhotoOptional;
+
+  /// No description provided for @wishChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get wishChangePhoto;
+
+  /// No description provided for @wishRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get wishRemovePhoto;
+
+  /// No description provided for @wishPhotoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the photo. Try a JPEG or PNG.'**
+  String get wishPhotoError;
+
+  /// No description provided for @wishVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this wish?'**
+  String get wishVisibility;
 }
 
 class _AppLocalizationsDelegate

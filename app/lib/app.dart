@@ -25,9 +25,7 @@ class UnwrapApp extends StatelessWidget {
 
         final deviceLocales = locales ?? const <Locale>[];
         final isCzech = deviceLocales.any(
-          (locale) =>
-              locale.languageCode == 'cs' ||
-              locale.countryCode?.toUpperCase() == 'CZ',
+          (locale) => locale.languageCode == 'cs' || locale.countryCode?.toUpperCase() == 'CZ',
         );
 
         return isCzech ? const Locale('cs') : const Locale('en');

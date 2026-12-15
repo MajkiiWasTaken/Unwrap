@@ -42,12 +42,10 @@ Future<void> restoreSession() async {
       sessionRestoreFailed.value = false;
       return;
     }
-    final response = await http
-        .get(
-          Uri.parse('$apiBase/api/v1/me'),
-          headers: {'Authorization': 'Bearer $token'},
-        )
-        .timeout(const Duration(seconds: 5));
+    final response = await http.get(
+      Uri.parse('$apiBase/api/v1/me'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 5));
     if (generation != _generation) return;
     if (response.statusCode == 401) {
       await _storage.delete(key: _sessionKey);
@@ -75,12 +73,10 @@ Future<void> restoreSession() async {
 Future<void> signOut() async {
   final session = authSession.value;
   if (session == null) return;
-  final response = await http
-      .post(
-        Uri.parse('$apiBase/api/v1/auth/logout'),
-        headers: {'Authorization': 'Bearer ${session.token}'},
-      )
-      .timeout(const Duration(seconds: 10));
+  final response = await http.post(
+    Uri.parse('$apiBase/api/v1/auth/logout'),
+    headers: {'Authorization': 'Bearer ${session.token}'},
+  ).timeout(const Duration(seconds: 10));
   if (response.statusCode != 204 && response.statusCode != 401) {
     throw StateError('Logout failed');
   }
