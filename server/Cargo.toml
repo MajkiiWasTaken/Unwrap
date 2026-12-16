@@ -1,6 +1,7 @@
 [package]
 name = "unwrap-server"
-version = "0.4.2"
+version = "0.10.0"
+default-run = "unwrap-server"
 edition = "2024"
 
 [dependencies]
@@ -16,3 +17,8 @@ sha2 = "0.10"
 hex = "0.4"
 base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+scraper = "0.22"
+robotstxt = "0.3"
+roxmltree = "0.20"
+flate2 = "1"

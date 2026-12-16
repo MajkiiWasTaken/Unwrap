@@ -7,16 +7,22 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'wish_photo.dart';
+import '../events/event_models.dart';
+import 'package:intl/intl.dart';
 
 class WishEditor extends StatefulWidget {
   const WishEditor({
     super.key,
     required this.wish,
+    this.draft,
     required this.families,
     required this.user,
     required this.headers,
   });
   final Map<String, dynamic>? wish;
+
+  // Catalog products prefill a new wish without turning it into an edit.
+  final Map<String, dynamic>? draft;
   final List<dynamic> families;
   final String user;
   final Map<String, String> headers;
@@ -36,10 +42,12 @@ class _WishEditorState extends State<WishEditor> {
   bool _removePhoto = false;
   bool _picking = false;
   bool _shared = false;
+  String get _existingImageUrl =>
+      (widget.wish ?? widget.draft)?['image_url'] as String? ?? '';
+
   bool get _hasExisting =>
       !_removePhoto &&
-      (widget.wish?['has_photo'] == true ||
-          (widget.wish?['image_url'] as String? ?? '').isNotEmpty);
+      (widget.wish?['has_photo'] == true || _existingImageUrl.isNotEmpty);
 
   Future<void> _pickPhoto() async {
     if (_picking) return;
@@ -70,12 +78,13 @@ class _WishEditorState extends State<WishEditor> {
   }
 
   String? _family;
+  String? _event;
   final Set<String> _recipients = {};
 
   @override
   void initState() {
     super.initState();
-    final w = widget.wish;
+    final w = widget.wish ?? widget.draft;
     _title = TextEditingController(text: w?['title'] as String?);
     _note = TextEditingController(text: w?['note'] as String?);
     _link = TextEditingController(text: w?['product_url'] as String?);
@@ -86,8 +95,20 @@ class _WishEditorState extends State<WishEditor> {
     );
     _currency = w?['currency'] as String? ?? 'CZK';
     _family = w?['family_id'] as String?;
+    _event = w?['event_id'] as String?;
+    final matchingFamilies = widget.families.where(
+      (family) => family['id'] == _family,
+    );
+    if (_family != null && matchingFamilies.isEmpty) {
+      _family = null;
+      _event = null;
+    } else if (_event != null && matchingFamilies.isNotEmpty) {
+      final events = matchingFamilies.first['events'] as List? ?? [];
+      if (!events.any((event) => event['id'] == _event)) _event = null;
+    }
     for (final r in (w?['recipients'] as List? ?? [])) {
-      if (r['id'] != widget.user) _recipients.add(r['id'] as String);
+      if (_family != null && r['id'] != widget.user)
+        _recipients.add(r['id'] as String);
     }
     _shared = _recipients.isNotEmpty;
   }
@@ -142,6 +163,10 @@ class _WishEditorState extends State<WishEditor> {
         id: widget.wish!['id'] as String,
         headers: widget.headers,
       );
+    }
+
+    if (_hasExisting && isCatalogImage(_existingImageUrl)) {
+      return CatalogPhoto(url: _existingImageUrl);
     }
 
     final theme = Theme.of(context);
@@ -219,9 +244,12 @@ class _WishEditorState extends State<WishEditor> {
       'product_url': _link.text.trim(),
       'photo': _photo == null ? null : base64Encode(_photo!),
       'remove_photo': _removePhoto,
+      if (widget.wish == null && !_removePhoto && _photo == null)
+        'image_url': isCatalogImage(_existingImageUrl) ? _existingImageUrl : '',
       'price_minor': price == null ? null : (price * 100).round(),
       'currency': _currency,
       'family_id': _family,
+      'event_id': _event,
       'recipients': _recipients.toList(),
     });
   }
@@ -233,6 +261,11 @@ class _WishEditorState extends State<WishEditor> {
     final members = families.isEmpty
         ? <dynamic>[]
         : families.first['members'] as List<dynamic>;
+    final events = families.isEmpty
+        ? <FamilyEvent>[]
+        : (families.first['events'] as List? ?? [])
+              .map((item) => FamilyEvent.fromJson(item as Map<String, dynamic>))
+              .toList();
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(widget.wish == null ? l.addWish : l.wishEdit)),
@@ -257,6 +290,88 @@ class _WishEditorState extends State<WishEditor> {
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? l.wishInvalid : null,
                   ),
+                  const SizedBox(height: 18),
+                  Text(l.wishVisibility, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _family ?? '',
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.family),
+                    items: [
+                      DropdownMenuItem(value: '', child: Text(l.wishPrivate)),
+                      for (final f in widget.families)
+                        DropdownMenuItem(
+                          value: f['id'] as String,
+                          child: Text(f['name'] as String),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _family = v == '' ? null : v;
+                      _event = null;
+                      _recipients.clear();
+                      _shared = false;
+                    }),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _family == null ? l.wishPrivateHint : l.wishFamilyHint,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  if (events.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(_family),
+                      initialValue: events.any((event) => event.id == _event)
+                          ? _event ?? ''
+                          : '',
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l.eventOccasion),
+                      items: [
+                        DropdownMenuItem(value: '', child: Text(l.eventNone)),
+                        for (final event in events)
+                          DropdownMenuItem(
+                            value: event.id,
+                            child: Text(
+                              '${event.title} · ${DateFormat.Md(l.localeName).format(event.date)}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) => setState(() {
+                        _event = value == '' ? null : value;
+                      }),
+                    ),
+                  ],
+                  if (members.any((m) => m['id'] != widget.user)) ...[
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.wishShared),
+                      value: _shared,
+                      onChanged: (v) => setState(() {
+                        _shared = v;
+                        if (!v) _recipients.clear();
+                      }),
+                    ),
+                    if (_shared) ...[
+                      Text(l.wishSharedHint, style: theme.textTheme.bodySmall),
+                      for (final m in members.where(
+                        (m) => m['id'] != widget.user,
+                      ))
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(m['display_name'] as String),
+                          value: _recipients.contains(m['id']),
+                          onChanged: (v) => setState(() {
+                            if (v == true) {
+                              _recipients.add(m['id'] as String);
+                            } else {
+                              _recipients.remove(m['id']);
+                            }
+                          }),
+                        ),
+                    ],
+                  ],
                   const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,57 +423,6 @@ class _WishEditorState extends State<WishEditor> {
                     ),
                     validator: (value) => _validateUrl(value, l),
                   ),
-                  const SizedBox(height: 28),
-                  Text(l.wishVisibility, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: _family ?? '',
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l.family),
-                    items: [
-                      DropdownMenuItem(value: '', child: Text(l.wishPrivate)),
-                      for (final f in widget.families)
-                        DropdownMenuItem(
-                          value: f['id'] as String,
-                          child: Text(f['name'] as String),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() {
-                      _family = v == '' ? null : v;
-                      _recipients.clear();
-                      _shared = false;
-                    }),
-                  ),
-                  if (members.any((m) => m['id'] != widget.user)) ...[
-                    const SizedBox(height: 12),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l.wishShared),
-                      value: _shared,
-                      onChanged: (v) => setState(() {
-                        _shared = v;
-                        if (!v) _recipients.clear();
-                      }),
-                    ),
-                    if (_shared) ...[
-                      Text(l.wishSharedHint, style: theme.textTheme.bodySmall),
-                      for (final m in members.where(
-                        (m) => m['id'] != widget.user,
-                      ))
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(m['display_name'] as String),
-                          value: _recipients.contains(m['id']),
-                          onChanged: (v) => setState(() {
-                            if (v == true) {
-                              _recipients.add(m['id'] as String);
-                            } else {
-                              _recipients.remove(m['id']);
-                            }
-                          }),
-                        ),
-                    ],
-                  ],
                   const SizedBox(height: 28),
                   FilledButton(
                     onPressed: _picking || (_shared && _recipients.isEmpty)

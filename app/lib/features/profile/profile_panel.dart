@@ -4,6 +4,7 @@ import '../../core/settings/settings_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_screen.dart';
 import '../auth/auth_session.dart';
+import 'profile_account.dart';
 
 /// Account actions, appearance and language preferences.
 class ProfilePanel extends StatelessWidget {
@@ -42,8 +43,7 @@ class ProfilePanel extends StatelessWidget {
                     : const SizedBox.shrink(),
               ),
               if (account != null) ...[
-                Text(account.name, style: theme.textTheme.titleLarge),
-                Text(account.email),
+                ProfileAccount(key: ValueKey(account.token), account: account),
                 const SizedBox(height: 16),
                 OutlinedButton(
                   onPressed: () async {
@@ -80,7 +80,7 @@ class ProfilePanel extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              Text(l10n.authLocalNotice),
+              if (account == null) Text(l10n.authLocalNotice),
               const SizedBox(height: 24),
             ],
           ),

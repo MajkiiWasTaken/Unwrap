@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/settings/settings_controller.dart';
-import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_session.dart';
+import '../catalog/catalog_panel.dart';
 import '../family/family_panel.dart';
 import '../wishes/wish_panel.dart';
 import '../profile/profile_panel.dart';
+import 'home_dashboard.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.settings});
@@ -18,9 +19,28 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  WishFilter _wishFilter = WishFilter.mine;
+  String _catalogQuery = '';
+  int _catalogRequest = 0;
+
+  void _openCatalog(String query) {
+    setState(() {
+      _catalogQuery = query;
+      _catalogRequest++;
+      _index = 2;
+    });
+  }
+
+  void _openWishes(WishFilter filter) {
+    setState(() {
+      _wishFilter = filter;
+      _index = 1;
+    });
+  }
+
   Future<void> _addWish() async {
     if (authSession.value != null) {
-      setState(() => _index = 1);
+      _openWishes(WishFilter.mine);
       return;
     }
     final l10n = AppLocalizations.of(context)!;
@@ -74,57 +94,20 @@ class _HomeShellState extends State<HomeShell> {
     ];
     final wishes = settings.wishes;
     final pages = <Widget>[
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.welcome,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.homeSubtitle),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppColors.forest,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.card_giftcard,
-                  color: AppColors.sand,
-                  size: 36,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.appSlogan,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: AppColors.ivory,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.favorite_border),
-              title: Text(l10n.myWishes),
-              trailing: account == null
-                  ? Text('${wishes.length}')
-                  : const Icon(Icons.chevron_right),
-              onTap: () => setState(() => _index = 1),
-            ),
-          ),
-        ],
+      HomeDashboard(
+        account: account,
+        localWishCount: wishes.length,
+        onWishes: _openWishes,
+        onFamily: () => setState(() => _index = 3),
+        onProfile: () => setState(() => _index = 4),
+        onSearch: _openCatalog,
       ),
       if (account != null)
-        WishPanel(key: ValueKey(account.token), account: account)
+        WishPanel(
+          key: ValueKey((account.token, _wishFilter)),
+          account: account,
+          initialFilter: _wishFilter,
+        )
       else
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,7 +132,7 @@ class _HomeShellState extends State<HomeShell> {
               ),
           ],
         ),
-      _Placeholder(icon: Icons.search, text: l10n.searchProducts),
+      CatalogPanel(key: ValueKey(_catalogRequest), initialQuery: _catalogQuery),
       const FamilyPanel(),
       ProfilePanel(settings: settings),
     ];
@@ -164,17 +147,27 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [pages[_index]],
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            // Each tab gets its own scroll position. Returning home starts at the top.
+            child: _index == 2
+                ? pages[_index]
+                : ListView(
+                    key: ValueKey(_index),
+                    primary: false,
+                    padding: _index == 0
+                        ? const EdgeInsets.fromLTRB(16, 8, 16, 88)
+                        : const EdgeInsets.all(20),
+                    children: [pages[_index]],
+                  ),
           ),
         ),
       ),
       floatingActionButton: (_index == 0 || (_index == 1 && account == null))
-          ? FloatingActionButton(
+          ? FloatingActionButton.small(
               onPressed: _addWish,
               tooltip: l10n.addWish,
               child: const Icon(Icons.add),
@@ -182,7 +175,17 @@ class _HomeShellState extends State<HomeShell> {
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
+        height: 64,
+        labelBehavior: MediaQuery.sizeOf(context).width < 380
+            ? NavigationDestinationLabelBehavior.onlyShowSelected
+            : NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (index) {
+          if (index == 2 && _index != 2) {
+            _openCatalog('');
+          } else {
+            setState(() => _index = index);
+          }
+        },
         destinations: [
           for (var i = 0; i < labels.length; i++)
             NavigationDestination(icon: Icon(icons[i]), label: labels[i]),
@@ -190,22 +193,4 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
   }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 48),
-    child: Column(
-      children: [
-        Icon(icon, size: 48),
-        const SizedBox(height: 16),
-        Text(text, textAlign: TextAlign.center),
-      ],
-    ),
-  );
 }

@@ -55,13 +55,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final user = data['user'] as Map<String, dynamic>;
-        await saveSession(
-          AuthSession(
-            data['token'] as String,
-            user['display_name'] as String,
-            user['email'] as String,
-          ),
-        );
+        await saveSession(AuthSession.fromUser(data['token'] as String, user));
         if (!mounted) return;
         Navigator.pop(context, true);
         return;

@@ -10,11 +10,35 @@ const apiBase = String.fromEnvironment(
 );
 
 class AuthSession {
-  const AuthSession(this.token, this.name, this.email);
+  const AuthSession(
+    this.token,
+    this.name,
+    this.email, {
+    this.userId,
+    this.bio = '',
+    this.avatarVersion,
+    this.birthday,
+  });
+
+  factory AuthSession.fromUser(String token, Map<String, dynamic> user) {
+    return AuthSession(
+      token,
+      user['display_name'] as String,
+      user['email'] as String,
+      userId: user['id'] as String?,
+      bio: user['bio'] as String? ?? '',
+      avatarVersion: user['avatar_version'] as String?,
+      birthday: user['birthday'] as String?,
+    );
+  }
 
   final String token;
   final String name;
   final String email;
+  final String? userId;
+  final String bio;
+  final String? avatarVersion;
+  final String? birthday;
 }
 
 final authSession = ValueNotifier<AuthSession?>(null);
@@ -60,11 +84,7 @@ Future<void> restoreSession() async {
       throw StateError('Session verification failed');
     }
     final user = jsonDecode(response.body) as Map<String, dynamic>;
-    authSession.value = AuthSession(
-      token,
-      user['display_name'] as String,
-      user['email'] as String,
-    );
+    authSession.value = AuthSession.fromUser(token, user);
     sessionRestoreFailed.value = false;
   } catch (_) {
     // Keep the token on transient network or storage errors.

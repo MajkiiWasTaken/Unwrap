@@ -1,4 +1,5 @@
 use crate::auth::{Error, error, internal, user_id};
+use crate::reservations::{self, Reservation};
 use axum::{
     Json,
     extract::{Path, State},
@@ -18,9 +19,12 @@ pub struct Input {
     photo: Option<String>,
     #[serde(default)]
     remove_photo: bool,
+    #[serde(default)]
+    image_url: String,
     price_minor: Option<i64>,
     currency: String,
     family_id: Option<Uuid>,
+    event_id: Option<Uuid>,
     recipients: Vec<Uuid>,
 }
 
@@ -36,6 +40,7 @@ struct Wish {
     id: Uuid,
     creator_id: Uuid,
     family_id: Option<Uuid>,
+    event_id: Option<Uuid>,
     title: String,
     note: String,
     product_url: String,
@@ -47,6 +52,9 @@ struct Wish {
     pending_for_me: bool,
     #[sqlx(skip)]
     recipients: Vec<Recipient>,
+    #[sqlx(skip)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reservation: Option<Reservation>,
 }
 
 fn invalid() -> Error {
@@ -68,7 +76,7 @@ fn valid_url(s: &str) -> bool {
 pub async fn list(
     State(pool): State<PgPool>,
     headers: HeaderMap,
-) -> Result<Json<serde_json::Value>, Error> {
+) -> Result<impl axum::response::IntoResponse, Error> {
     let user = user_id(&pool, &headers).await?;
     let mut tx = pool.begin().await.map_err(|_| internal())?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
@@ -77,7 +85,7 @@ pub async fn list(
         .map_err(|_| internal())?;
     let mut wishes = sqlx::query_as::<_, Wish>(
         r#"
-        SELECT w.id,w.creator_id,w.family_id,w.title,w.note,w.product_url,w.image_url,
+        SELECT w.id,w.creator_id,w.family_id,w.event_id,w.title,w.note,w.product_url,w.image_url,
                w.price_minor,w.currency,(w.photo IS NOT NULL) AS has_photo,w.creator_id=$1 AS can_edit,
                EXISTS(SELECT 1 FROM wish_recipients r WHERE r.wish_id=w.id AND r.user_id=$1 AND NOT r.accepted) AS pending_for_me
         FROM wishes w WHERE
@@ -108,9 +116,18 @@ pub async fn list(
         .fetch_all(&mut *tx)
         .await
         .map_err(|_| internal())?;
+
+        // Missing access means missing JSON field, not a hidden UI badge.
+        wish.reservation = reservations::visible_to(&mut tx, wish.id, user).await?;
     }
     tx.commit().await.map_err(|_| internal())?;
-    Ok(Json(serde_json::json!({"user_id":user,"wishes":wishes})))
+    Ok((
+        [(axum::http::header::CACHE_CONTROL, "private, no-store")],
+        Json(serde_json::json!({
+            "user_id": user,
+            "wishes": wishes
+        })),
+    ))
 }
 
 // Validate content and membership before writing the wish and its recipients atomically.
@@ -125,6 +142,7 @@ async fn write(
         || title.chars().count() > 160
         || input.note.chars().count() > 2000
         || !valid_url(&input.product_url)
+        || (!input.image_url.is_empty() && !crate::live_catalog::trusted_image(&input.image_url))
         || !matches!(input.currency.as_str(), "CZK" | "EUR" | "USD" | "GBP")
         || input
             .price_minor
@@ -178,6 +196,23 @@ async fn write(
     } else if recipients.len() != 1 {
         return Err(invalid());
     }
+    if let Some(event) = input.event_id {
+        let Some(family) = input.family_id else {
+            return Err(invalid());
+        };
+        let found: Option<Uuid> = sqlx::query_scalar(
+            "SELECT id FROM family_events WHERE id=$1 AND family_id=$2 FOR KEY SHARE",
+        )
+        .bind(event)
+        .bind(family)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(|_| internal())?;
+        if found.is_none() {
+            return Err(invalid());
+        }
+    }
+
     let wish_id = id.unwrap_or_else(Uuid::new_v4);
     if id.is_some() {
         let owner: Option<Uuid> =
@@ -205,7 +240,8 @@ async fn write(
                     ELSE image_url
                 END,
                 price_minor = $7,
-                currency = $8
+                currency = $8,
+                event_id = $10
             WHERE id = $1
         "#,
         )
@@ -218,6 +254,7 @@ async fn write(
         .bind(input.price_minor)
         .bind(&input.currency)
         .bind(input.remove_photo)
+        .bind(input.event_id)
         .execute(&mut *tx)
         .await
         .map_err(|_| internal())?;
@@ -231,8 +268,8 @@ async fn write(
         sqlx::query(
             r#"
             INSERT INTO wishes (id, creator_id, family_id, title, note, product_url,
-                photo, price_minor, currency)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                photo, price_minor, currency, image_url, event_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
         "#,
         )
         .bind(wish_id)
@@ -244,10 +281,25 @@ async fn write(
         .bind(photo.as_deref())
         .bind(input.price_minor)
         .bind(&input.currency)
+        .bind(if photo.is_some() || input.remove_photo {
+            ""
+        } else {
+            input.image_url.as_str()
+        })
+        .bind(input.event_id)
         .execute(&mut *tx)
         .await
         .map_err(|_| internal())?;
     }
+    // A buyer who becomes a recipient can no longer hold a reservation.
+    // Other reservations survive edits, preventing accidental duplicate gifts.
+    sqlx::query("DELETE FROM gift_reservations WHERE wish_id = $1 AND buyer_id = ANY($2)")
+        .bind(wish_id)
+        .bind(&recipients[..])
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| internal())?;
+
     for recipient in recipients {
         sqlx::query("INSERT INTO wish_recipients(wish_id,user_id,accepted) VALUES($1,$2,$3)")
             .bind(wish_id)

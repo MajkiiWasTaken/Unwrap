@@ -422,7 +422,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyInviteHint.
   ///
   /// In en, this message translates to:
-  /// **'One-time code valid for 7 days.'**
+  /// **'This one-time code is valid for 24 hours. Creating a new code replaces the previous one.'**
   String get familyInviteHint;
 
   /// No description provided for @familyCopy.
@@ -434,7 +434,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyCode.
   ///
   /// In en, this message translates to:
-  /// **'Invitation code'**
+  /// **'Six-character code'**
   String get familyCode;
 
   /// No description provided for @familyName.
@@ -634,6 +634,708 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who can see this wish?'**
   String get wishVisibility;
+
+  /// No description provided for @reservationReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'I’ll buy this gift'**
+  String get reservationReserve;
+
+  /// No description provided for @reservationMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved by you'**
+  String get reservationMine;
+
+  /// No description provided for @reservationTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone has already reserved this gift'**
+  String get reservationTaken;
+
+  /// No description provided for @reservationBoughtByMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased by you'**
+  String get reservationBoughtByMe;
+
+  /// No description provided for @reservationBought.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift has been purchased'**
+  String get reservationBought;
+
+  /// No description provided for @reservationMarkPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as purchased'**
+  String get reservationMarkPurchased;
+
+  /// No description provided for @reservationUndoPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to reserved'**
+  String get reservationUndoPurchase;
+
+  /// No description provided for @reservationCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reservation'**
+  String get reservationCancel;
+
+  /// No description provided for @reservationCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The gift will be available to other family members again.'**
+  String get reservationCancelConfirm;
+
+  /// No description provided for @reservationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t reserved any gifts yet.'**
+  String get reservationEmpty;
+
+  /// No description provided for @reservationConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The reservation has changed. Check the refreshed wishlist.'**
+  String get reservationConflict;
+
+  /// No description provided for @catalogSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search gifts, products or brands'**
+  String get catalogSearch;
+
+  /// No description provided for @catalogCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get catalogCategory;
+
+  /// No description provided for @catalogBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get catalogBrand;
+
+  /// No description provided for @catalogAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get catalogAll;
+
+  /// No description provided for @catalogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get catalogClear;
+
+  /// No description provided for @catalogResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get catalogResetFilters;
+
+  /// No description provided for @catalogDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample product'**
+  String get catalogDemo;
+
+  /// No description provided for @catalogDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample catalog. Live pricing and availability are not connected yet.'**
+  String get catalogDemoNotice;
+
+  /// No description provided for @catalogAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to wishlist'**
+  String get catalogAdd;
+
+  /// No description provided for @catalogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match your search.'**
+  String get catalogEmpty;
+
+  /// No description provided for @catalogMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get catalogMore;
+
+  /// No description provided for @catalogAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to search and save wishes.'**
+  String get catalogAccountRequired;
+
+  /// No description provided for @catalogWishSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wish has been saved.'**
+  String get catalogWishSaved;
+
+  /// No description provided for @liveElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get liveElectronics;
+
+  /// No description provided for @liveFashion.
+  ///
+  /// In en, this message translates to:
+  /// **'Fashion & accessories'**
+  String get liveFashion;
+
+  /// No description provided for @liveHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home & kitchen'**
+  String get liveHome;
+
+  /// No description provided for @liveSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports & outdoors'**
+  String get liveSport;
+
+  /// No description provided for @liveBeauty.
+  ///
+  /// In en, this message translates to:
+  /// **'Beauty'**
+  String get liveBeauty;
+
+  /// No description provided for @liveGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming & entertainment'**
+  String get liveGaming;
+
+  /// No description provided for @liveHobbies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hobbies & creativity'**
+  String get liveHobbies;
+
+  /// No description provided for @liveBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Books'**
+  String get liveBooks;
+
+  /// No description provided for @liveToys.
+  ///
+  /// In en, this message translates to:
+  /// **'Toys'**
+  String get liveToys;
+
+  /// No description provided for @liveGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden & tools'**
+  String get liveGarden;
+
+  /// No description provided for @liveAutomotive.
+  ///
+  /// In en, this message translates to:
+  /// **'Automotive'**
+  String get liveAutomotive;
+
+  /// No description provided for @liveEnterSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'The search phrase may contain up to 160 characters.'**
+  String get liveEnterSearch;
+
+  /// No description provided for @liveBrandOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand (optional)'**
+  String get liveBrandOptional;
+
+  /// No description provided for @liveMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping country'**
+  String get liveMarket;
+
+  /// No description provided for @liveCzechia.
+  ///
+  /// In en, this message translates to:
+  /// **'Czechia'**
+  String get liveCzechia;
+
+  /// No description provided for @liveSlovakia.
+  ///
+  /// In en, this message translates to:
+  /// **'Slovakia'**
+  String get liveSlovakia;
+
+  /// No description provided for @liveGermany.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get liveGermany;
+
+  /// No description provided for @liveUK.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get liveUK;
+
+  /// No description provided for @liveUSA.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get liveUSA;
+
+  /// No description provided for @liveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get liveSearch;
+
+  /// No description provided for @liveLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied.'**
+  String get liveLinkCopied;
+
+  /// No description provided for @liveCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy offer link'**
+  String get liveCopyLink;
+
+  /// No description provided for @liveNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The search server is not configured yet.'**
+  String get liveNotConfigured;
+
+  /// No description provided for @liveLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Search limit reached. Try again later.'**
+  String get liveLimit;
+
+  /// No description provided for @liveBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'A search is already running. Try again shortly.'**
+  String get liveBusy;
+
+  /// No description provided for @livePriceNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Check current pricing and availability with the seller.'**
+  String get livePriceNotice;
+
+  /// No description provided for @liveOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open offer'**
+  String get liveOpenLink;
+
+  /// No description provided for @catalogNoFeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'No product feeds have been imported yet. You can add a product from a link.'**
+  String get catalogNoFeeds;
+
+  /// No description provided for @catalogImportLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product from a link'**
+  String get catalogImportLink;
+
+  /// No description provided for @catalogPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load store data. You can complete the wish manually.'**
+  String get catalogPreviewFailed;
+
+  /// No description provided for @catalogRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh catalog'**
+  String get catalogRefresh;
+
+  /// No description provided for @catalogInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock at seller'**
+  String get catalogInStock;
+
+  /// No description provided for @catalogLimitedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited stock'**
+  String get catalogLimitedStock;
+
+  /// No description provided for @catalogOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get catalogOutOfStock;
+
+  /// No description provided for @catalogPreOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-order'**
+  String get catalogPreOrder;
+
+  /// No description provided for @catalogBackOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to order'**
+  String get catalogBackOrder;
+
+  /// No description provided for @catalogOnlineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Online only'**
+  String get catalogOnlineOnly;
+
+  /// No description provided for @catalogInStoreOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'In-store only'**
+  String get catalogInStoreOnly;
+
+  /// No description provided for @catalogDiscontinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued'**
+  String get catalogDiscontinued;
+
+  /// No description provided for @catalogAvailabilityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability unknown'**
+  String get catalogAvailabilityUnknown;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get profileName;
+
+  /// No description provided for @profileBio.
+  ///
+  /// In en, this message translates to:
+  /// **'About me'**
+  String get profileBio;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove profile photo'**
+  String get profileRemovePhoto;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved.'**
+  String get profileSaved;
+
+  /// No description provided for @dashboardOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get dashboardOverview;
+
+  /// No description provided for @dashboardPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get dashboardPending;
+
+  /// No description provided for @dashboardRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent wishes'**
+  String get dashboardRecent;
+
+  /// No description provided for @catalogFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get catalogFilters;
+
+  /// No description provided for @catalogRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get catalogRecentSearches;
+
+  /// No description provided for @catalogClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get catalogClearHistory;
+
+  /// No description provided for @profileBioVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to family members.'**
+  String get profileBioVisibility;
+
+  /// No description provided for @catalogSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get catalogSubmit;
+
+  /// No description provided for @familyManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get familyManage;
+
+  /// No description provided for @familyNoOtherMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your first family member.'**
+  String get familyNoOtherMembers;
+
+  /// No description provided for @familyShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get familyShowMore;
+
+  /// No description provided for @familyShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get familyShowLess;
+
+  /// No description provided for @memberViewWishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishes'**
+  String get memberViewWishes;
+
+  /// No description provided for @memberOpenWishes.
+  ///
+  /// In en, this message translates to:
+  /// **'View wishes'**
+  String get memberOpenWishes;
+
+  /// No description provided for @familyCodeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 6 letters or digits.'**
+  String get familyCodeFormat;
+
+  /// No description provided for @familyRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename family'**
+  String get familyRename;
+
+  /// No description provided for @familyRevokeInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke invitation'**
+  String get familyRevokeInvite;
+
+  /// No description provided for @familyRevokeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The current code will stop working. Existing family members will not change.'**
+  String get familyRevokeConfirm;
+
+  /// No description provided for @familyRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get familyRemoveMember;
+
+  /// No description provided for @familyRemoveMemberConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This member will lose family access. Their own wishes remain private; shared wishes and reservations will be adjusted.'**
+  String get familyRemoveMemberConfirm;
+
+  /// No description provided for @familyJoinRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in 15 minutes.'**
+  String get familyJoinRateLimit;
+
+  /// No description provided for @familyForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the family owner can perform this action.'**
+  String get familyForbidden;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi'**
+  String get dashboardGreeting;
+
+  /// No description provided for @catalogDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Product details'**
+  String get catalogDetail;
+
+  /// No description provided for @catalogPriceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Price unavailable'**
+  String get catalogPriceUnknown;
+
+  /// No description provided for @catalogRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar offers'**
+  String get catalogRelated;
+
+  /// No description provided for @catalogRelatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Results by product name. Check the exact model and variant before buying.'**
+  String get catalogRelatedHint;
+
+  /// No description provided for @catalogFindRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Find offers'**
+  String get catalogFindRelated;
+
+  /// No description provided for @catalogAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add wish'**
+  String get catalogAddShort;
+
+  /// No description provided for @wishPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this wish. Select a family to share it.'**
+  String get wishPrivateHint;
+
+  /// No description provided for @wishFamilyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of the selected family can see this wish.'**
+  String get wishFamilyHint;
+
+  /// No description provided for @profileBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get profileBirthday;
+
+  /// No description provided for @profileBirthdayOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get profileBirthdayOptional;
+
+  /// No description provided for @profileBirthdayRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove birthday'**
+  String get profileBirthdayRemove;
+
+  /// No description provided for @profileBirthdayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family can see the day and month. We do not store the year.'**
+  String get profileBirthdayHint;
+
+  /// No description provided for @profileDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get profileDay;
+
+  /// No description provided for @profileMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get profileMonth;
+
+  /// No description provided for @events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get events;
+
+  /// No description provided for @eventUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming events'**
+  String get eventUpcoming;
+
+  /// No description provided for @eventNoUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming events yet.'**
+  String get eventNoUpcoming;
+
+  /// No description provided for @eventCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get eventCreate;
+
+  /// No description provided for @eventEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get eventEdit;
+
+  /// No description provided for @eventDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete event'**
+  String get eventDelete;
+
+  /// No description provided for @eventName.
+  ///
+  /// In en, this message translates to:
+  /// **'Event name'**
+  String get eventName;
+
+  /// No description provided for @eventEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This family has no custom events yet.'**
+  String get eventEmpty;
+
+  /// No description provided for @eventDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The event will be removed, but its wishes will remain in the family.'**
+  String get eventDeleteConfirm;
+
+  /// No description provided for @eventOccasion.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasion'**
+  String get eventOccasion;
+
+  /// No description provided for @eventNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No occasion'**
+  String get eventNone;
 }
 
 class _AppLocalizationsDelegate

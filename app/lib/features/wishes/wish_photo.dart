@@ -74,3 +74,55 @@ class _ServerPhotoState extends State<ServerPhoto> {
     },
   );
 }
+
+/// Server-side URL validation also checks DNS and redirect destinations.
+bool isCatalogImage(String url) {
+  final uri = Uri.tryParse(url);
+  return uri != null &&
+      uri.scheme == 'https' &&
+      uri.userInfo.isEmpty &&
+      uri.port == 443 &&
+      uri.host.contains('.') &&
+      url.length <= 2048;
+}
+
+class CatalogPhoto extends StatelessWidget {
+  const CatalogPhoto({super.key, required this.url, this.thumbnailWidth});
+
+  final String url;
+  final int? thumbnailWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final placeholder = Center(
+      child: Icon(
+        Icons.card_giftcard_outlined,
+        color: theme.colorScheme.primary,
+        size: 32,
+      ),
+    );
+
+    final account = authSession.value;
+    if (account == null || !isCatalogImage(url)) {
+      return placeholder;
+    }
+
+    // Only our server receives the account token. It fetches the image
+    // without forwarding any user headers or accessing private networks.
+    final imageUri = Uri.parse(
+      '$apiBase/api/v1/catalog/image',
+    ).replace(queryParameters: {'url': url});
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        imageUri.toString(),
+        headers: {'Authorization': 'Bearer ${account.token}'},
+        cacheWidth: thumbnailWidth,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => placeholder,
+      ),
+    );
+  }
+}

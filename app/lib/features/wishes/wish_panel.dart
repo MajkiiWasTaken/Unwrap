@@ -3,14 +3,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_session.dart';
+import '../family/family_member.dart';
+import 'reservation_controls.dart';
 import 'wish_editor.dart';
 import 'wish_photo.dart';
 
+enum WishFilter { mine, family, reservations }
+
 class WishPanel extends StatefulWidget {
-  const WishPanel({super.key, required this.account});
+  const WishPanel({
+    super.key,
+    required this.account,
+    this.initialFilter = WishFilter.mine,
+    this.memberId,
+    this.memberFamilyId,
+    this.eventId,
+    this.eventFamilyId,
+  });
+
   final AuthSession account;
+  final WishFilter initialFilter;
+  final String? memberId;
+  final String? memberFamilyId;
+  final String? eventId;
+  final String? eventFamilyId;
 
   @override
   State<WishPanel> createState() => _WishPanelState();
@@ -23,7 +42,7 @@ class _WishPanelState extends State<WishPanel> {
   int _revision = 0;
   bool _busy = false;
   bool _failed = false;
-  bool _mine = true;
+  late WishFilter _filter;
   Map<String, String> get _headers => {
     'Authorization': 'Bearer ${widget.account.token}',
     'Content-Type': 'application/json',
@@ -33,6 +52,7 @@ class _WishPanelState extends State<WishPanel> {
   @override
   void initState() {
     super.initState();
+    _filter = widget.initialFilter;
     _load();
   }
 
@@ -83,8 +103,23 @@ class _WishPanelState extends State<WishPanel> {
         const Duration(seconds: 30),
       );
       await response.stream.drain<void>().timeout(const Duration(seconds: 10));
-      if (response.statusCode != 201 && response.statusCode != 204)
+      if (response.statusCode == 409 && path.endsWith('/reservation')) {
+        // Another buyer may have reserved the gift since the last refresh.
+        if (mounted) {
+          await _load();
+          if (mounted) {
+            final l10n = AppLocalizations.of(context)!;
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.reservationConflict)));
+          }
+        }
+        return;
+      }
+
+      if (response.statusCode != 201 && response.statusCode != 204) {
         throw StateError('request');
+      }
       if (mounted) await _load();
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -99,6 +134,9 @@ class _WishPanelState extends State<WishPanel> {
         fullscreenDialog: true,
         builder: (_) => WishEditor(
           wish: wish,
+          draft: wish == null && widget.eventId != null
+              ? {'family_id': widget.eventFamilyId, 'event_id': widget.eventId}
+              : null,
           families: _families,
           user: _user!,
           headers: _headers,
@@ -135,21 +173,104 @@ class _WishPanelState extends State<WishPanel> {
     if (mounted && confirmed == true) await _mutate('DELETE', 'wishes/$id');
   }
 
+  Future<void> _reservationAction(String id, ReservationAction action) async {
+    final path = 'wishes/$id/reservation';
+
+    switch (action) {
+      case ReservationAction.reserve:
+        await _mutate('POST', path);
+        break;
+      case ReservationAction.purchase:
+        await _mutate('PUT', path, {'purchased': true});
+        break;
+      case ReservationAction.undoPurchase:
+        await _mutate('PUT', path, {'purchased': false});
+        break;
+      case ReservationAction.cancel:
+        final l10n = AppLocalizations.of(context)!;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.reservationCancel),
+            content: Text(l10n.reservationCancelConfirm),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.reservationCancel),
+              ),
+            ],
+          ),
+        );
+
+        if (mounted && confirmed == true) {
+          await _mutate('DELETE', path);
+        }
+        break;
+    }
+  }
+
+  bool _matchesFilter(dynamic wish) {
+    if (widget.eventId != null) {
+      return wish['event_id'] == widget.eventId &&
+          wish['family_id'] == widget.eventFamilyId;
+    }
+
+    final memberId = widget.memberId;
+    final familyId = widget.memberFamilyId;
+    if (memberId != null && familyId != null) {
+      return isMemberWish(
+        wish as Map<String, dynamic>,
+        memberId: memberId,
+        familyId: familyId,
+      );
+    }
+
+    final recipients = wish['recipients'] as List;
+    final isRecipient = recipients.any((recipient) => recipient['id'] == _user);
+    final isOwnWish = wish['creator_id'] == _user || isRecipient;
+
+    switch (_filter) {
+      case WishFilter.mine:
+        return isOwnWish;
+      case WishFilter.family:
+        return !isOwnWish;
+      case WishFilter.reservations:
+        return wish['reservation']?['is_mine'] == true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final visible = _wishes.where((w) {
-      final mine = (w['recipients'] as List).any((r) => r['id'] == _user);
-      return mine == _mine;
-    });
+    final visible = _wishes.where(_matchesFilter);
+    final isMemberView = widget.memberId != null;
+    final isEventView = widget.eventId != null;
+    final eventAvailable =
+        !isEventView ||
+        _families.any(
+          (family) =>
+              family['id'] == widget.eventFamilyId &&
+              (family['events'] as List? ?? []).any(
+                (event) => event['id'] == widget.eventId,
+              ),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(
-              child: Text(l.wishes, style: theme.textTheme.headlineMedium),
+              child: Text(
+                isMemberView ? l.memberViewWishes : l.wishes,
+                style: isMemberView
+                    ? theme.textTheme.titleLarge
+                    : theme.textTheme.headlineMedium,
+              ),
             ),
             IconButton(
               onPressed: _busy ? null : _load,
@@ -159,14 +280,23 @@ class _WishPanelState extends State<WishPanel> {
           ],
         ),
         const SizedBox(height: 16),
-        SegmentedButton<bool>(
-          segments: [
-            ButtonSegment(value: true, label: Text(l.myWishes)),
-            ButtonSegment(value: false, label: Text(l.familyWishes)),
-          ],
-          selected: {_mine},
-          onSelectionChanged: (v) => setState(() => _mine = v.first),
-        ),
+        if (!isMemberView && !isEventView)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in {
+                WishFilter.mine: l.myWishes,
+                WishFilter.family: l.familyWishes,
+                WishFilter.reservations: l.myReservations,
+              }.entries)
+                ChoiceChip(
+                  label: Text(entry.value),
+                  selected: _filter == entry.key,
+                  onSelected: (_) => setState(() => _filter = entry.key),
+                ),
+            ],
+          ),
         const SizedBox(height: 24),
         if (_busy) const LinearProgressIndicator(),
         if (_failed)
@@ -174,15 +304,22 @@ class _WishPanelState extends State<WishPanel> {
             l.authServerError,
             style: TextStyle(color: theme.colorScheme.error),
           ),
-        if (!_busy && !_failed && visible.isEmpty) Text(l.noWishes),
+        if (!_busy && !_failed && visible.isEmpty)
+          Text(
+            _filter == WishFilter.reservations
+                ? l.reservationEmpty
+                : l.noWishes,
+          ),
         for (final raw in visible)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: _card(raw as Map<String, dynamic>),
           ),
-        if (_mine)
+        if (!isMemberView && (isEventView || _filter == WishFilter.mine))
           FilledButton.icon(
-            onPressed: _busy || _user == null ? null : () => _edit(),
+            onPressed: _busy || _user == null || !eventAvailable
+                ? null
+                : () => _edit(),
             icon: const Icon(Icons.add),
             label: Text(l.addWish),
           ),
@@ -202,6 +339,10 @@ class _WishPanelState extends State<WishPanel> {
         .join(', ');
     final families = _families.where((f) => f['id'] == w['family_id']);
     final price = w['price_minor'] as num?;
+    final events = families.isEmpty
+        ? <dynamic>[]
+        : (families.first['events'] as List? ?? []);
+    final event = events.where((item) => item['id'] == w['event_id']);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -261,21 +402,57 @@ class _WishPanelState extends State<WishPanel> {
                   : families.first['name'] as String,
             ),
             Text(names),
+            if (event.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  '${l.eventOccasion}: ${event.first['title']}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
             if ((w['note'] as String).isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(w['note'] as String),
               ),
-            for (final entry in {'product_url': l.wishLink}.entries)
-              if ((w[entry.key] as String).isNotEmpty)
-                TextButton.icon(
-                  onPressed: () => Clipboard.setData(
-                    ClipboardData(text: w[entry.key] as String),
-                  ),
-                  icon: const Icon(Icons.copy, size: 16),
-                  label: Text('${l.familyCopy}: ${entry.value}'),
+            if ((w['product_url'] as String).isNotEmpty)
+              TextButton.icon(
+                onPressed: () async {
+                  final url = w['product_url'] as String;
+                  final uri = Uri.tryParse(url);
+                  try {
+                    if (uri == null ||
+                        !['http', 'https'].contains(uri.scheme) ||
+                        !await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        )) {
+                      throw StateError('Could not open product URL');
+                    }
+                  } catch (_) {
+                    await Clipboard.setData(ClipboardData(text: url));
+                    if (mounted) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(l.liveLinkCopied)));
+                    }
+                  }
+                },
+                icon: const Icon(Icons.open_in_new),
+                label: Text(l.liveOpenLink),
+              ),
+            if (w['has_photo'] != true &&
+                isCatalogImage(w['image_url'] as String))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 180,
+                  child: CatalogPhoto(url: w['image_url'] as String),
                 ),
-            if ((w['image_url'] as String).startsWith('https://'))
+              ),
+            if (!isCatalogImage(w['image_url'] as String) &&
+                (w['image_url'] as String).startsWith('https://'))
               TextButton.icon(
                 onPressed: () => showDialog<void>(
                   context: context,
@@ -301,6 +478,13 @@ class _WishPanelState extends State<WishPanel> {
                 ),
                 icon: const Icon(Icons.image_outlined),
                 label: Text(l.wishPreviewImage),
+              ),
+            if (w['reservation'] is Map<String, dynamic>)
+              ReservationControls(
+                reservation: w['reservation'] as Map<String, dynamic>,
+                busy: _busy,
+                onAction: (action) =>
+                    _reservationAction(w['id'] as String, action),
               ),
             if (w['pending_for_me'] == true) ...[
               const SizedBox(height: 12),

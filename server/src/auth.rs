@@ -35,9 +35,12 @@ pub struct Login {
 }
 #[derive(Serialize, sqlx::FromRow)]
 pub struct User {
-    id: Uuid,
-    email: String,
-    display_name: String,
+    pub(crate) id: Uuid,
+    pub(crate) email: String,
+    pub(crate) display_name: String,
+    pub(crate) bio: String,
+    pub(crate) avatar_version: Option<Uuid>,
+    pub(crate) birthday: Option<String>,
 }
 #[derive(Serialize)]
 pub struct Session {
@@ -102,7 +105,7 @@ pub async fn register(
         r#"
             INSERT INTO users (id, email, display_name, password_hash)
             VALUES ($1, $2, $3, $4)
-            RETURNING id, email, display_name
+            RETURNING id, email, display_name, bio, avatar_version, birthday
         "#,
     )
     .bind(Uuid::new_v4())
@@ -130,14 +133,15 @@ pub async fn login(
     if input.password.len() > 1024 || input.email.len() > 254 {
         return Err(unauthorized());
     }
-    let row = sqlx::query_as::<_, (Uuid, String, String, String)>(
-        "SELECT id,email,display_name,password_hash FROM users WHERE email=$1",
+    let row = sqlx::query_as::<_, (Uuid, String, String, String, String, Option<Uuid>, Option<String>)>(
+        "SELECT id, email, display_name, password_hash, bio, avatar_version, birthday FROM users WHERE email=$1"
     )
-    .bind(input.email.trim().to_ascii_lowercase())
-    .fetch_optional(&pool)
-    .await
-    .map_err(|_| internal())?;
-    let (id, email, display_name, hash) = row.ok_or_else(unauthorized)?;
+        .bind(input.email.trim().to_ascii_lowercase())
+        .fetch_optional(&pool)
+        .await
+        .map_err(|_| internal())?;
+    let (id, email, display_name, hash, bio, avatar_version, birthday) =
+        row.ok_or_else(unauthorized)?;
     let valid = tokio::task::spawn_blocking(move || {
         PasswordHash::new(&hash).is_ok_and(|parsed| {
             Argon2::default()
@@ -156,6 +160,9 @@ pub async fn login(
             id,
             email,
             display_name,
+            bio,
+            avatar_version,
+            birthday,
         },
     )
     .await
@@ -168,7 +175,7 @@ pub async fn me(State(pool): State<PgPool>, headers: HeaderMap) -> Result<Json<U
                 SET expires_at = now () + interval '30 days'
                 WHERE token_hash = $1 AND expires_at > now ()
                 RETURNING user_id)
-            SELECT u.id, u.email, u.display_name
+            SELECT u.id, u.email, u.display_name, u.bio, u.avatar_version, u.birthday
             FROM users u
             JOIN renewed r
             ON r.user_id = u.id

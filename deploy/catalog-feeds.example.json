@@ -1,0 +1,212 @@
+[
+  {
+    "source": "dognet-4home-cz",
+    "merchant": "4Home.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-allegro-cz",
+    "merchant": "Allegro.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-humanic-net-cz",
+    "merchant": "Humanic.net/cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-ajprodukty-cz",
+    "merchant": "AJprodukty.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-rukahore-cz",
+    "merchant": "RukaHore.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-regiotoys-cz",
+    "merchant": "Regiotoys.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-restorio-cz",
+    "merchant": "Restorio.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-omnibrands-cz",
+    "merchant": "Omnibrands.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-kolorky-cz",
+    "merchant": "Kolorky.cz",
+    "country": "cz",
+    "currency": "CZK",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-4home-sk",
+    "merchant": "4Home.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-allegro-sk",
+    "merchant": "Allegro.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-ajprodukty-sk",
+    "merchant": "AJprodukty.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-abc-zoo-sk",
+    "merchant": "ABC-zoo.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-insportline-sk",
+    "merchant": "inSPORTline.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-inspio-sk",
+    "merchant": "Inspio.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-regiotoys-sk",
+    "merchant": "Regiotoys.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-restorio-sk",
+    "merchant": "Restorio.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-omnibrands-sk",
+    "merchant": "Omnibrands.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-kolorky-sk",
+    "merchant": "Kolorky.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-lidl-sk",
+    "merchant": "Lidl.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  },
+  {
+    "source": "dognet-eshop-tesla-electronics-sk",
+    "merchant": "Eshop.tesla-electronics.sk",
+    "country": "sk",
+    "currency": "EUR",
+    "format": "xml",
+    "enabled": false,
+    "url": "",
+    "partner_url": "https://www.dognet.cz/kampane/"
+  }
+]

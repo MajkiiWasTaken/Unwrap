@@ -14,5 +14,16 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  meilisearch:
+    image: getmeili/meilisearch:v1.58
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${UNWRAP_MEILI_KEY:?Set UNWRAP_MEILI_KEY}
+      MEILI_NO_ANALYTICS: 'true'
+    ports:
+      - '127.0.0.1:7700:7700'
+    volumes:
+      - unwrap_meili:/meili_data
 volumes:
+  unwrap_meili:
   unwrap_postgres:

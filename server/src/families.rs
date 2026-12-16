@@ -4,6 +4,7 @@ use axum::{
     extract::{Path, State},
     http::{HeaderMap, StatusCode},
 };
+use rand_core::{OsRng, RngCore};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -13,6 +14,9 @@ use uuid::Uuid;
 struct Member {
     id: Uuid,
     display_name: String,
+    avatar_version: Option<Uuid>,
+    bio: String,
+    birthday: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -21,6 +25,7 @@ pub struct Family {
     name: String,
     is_owner: bool,
     members: Vec<Member>,
+    events: Vec<crate::events::FamilyEvent>,
 }
 
 #[derive(Deserialize)]
@@ -55,7 +60,7 @@ pub async fn list(
     for (id, name, owner) in rows {
         let members = sqlx::query_as::<_, Member>(
             r#"
-            SELECT u.id, u.display_name
+            SELECT u.id, u.display_name, u.avatar_version, u.bio, u.birthday
             FROM users u
             JOIN family_members m
             ON u.id = m.user_id
@@ -71,11 +76,13 @@ pub async fn list(
         .fetch_all(&pool)
         .await
         .map_err(|_| internal())?;
+        let events = crate::events::list(&pool, id, user).await?;
         families.push(Family {
             id,
             name,
             is_owner: owner == user,
             members,
+            events,
         });
     }
     Ok(Json(families))
@@ -111,32 +118,194 @@ pub async fn create(
     Ok(StatusCode::CREATED)
 }
 
-// Only the family owner can create a one-time invitation.
+/// Generate six unbiased, cryptographically random lowercase letters or digits.
+fn invite_code() -> String {
+    const ALPHABET: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
+    let mut random = OsRng;
+    let mut code = String::with_capacity(6);
+
+    // Reject the last four byte values to avoid modulo bias.
+    while code.len() < 6 {
+        let mut byte = [0];
+        random.fill_bytes(&mut byte);
+        if byte[0] < 252 {
+            code.push(ALPHABET[(byte[0] % 36) as usize] as char);
+        }
+    }
+
+    code
+}
+
+fn valid_code(code: &str) -> bool {
+    code.len() == 6
+        && code
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+}
+
+pub async fn rename(
+    State(pool): State<PgPool>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+    Json(input): Json<Create>,
+) -> Result<StatusCode, Error> {
+    let user = user_id(&pool, &headers).await?;
+    let name = input.name.trim();
+
+    if name.is_empty() || name.chars().count() > 80 {
+        return Err(error(StatusCode::BAD_REQUEST, "invalid_name"));
+    }
+
+    let result = sqlx::query("UPDATE families SET name=$1 WHERE id=$2 AND owner_id=$3")
+        .bind(name)
+        .bind(id)
+        .bind(user)
+        .execute(&pool)
+        .await
+        .map_err(|_| internal())?;
+
+    if result.rows_affected() != 1 {
+        return Err(error(StatusCode::FORBIDDEN, "forbidden"));
+    }
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// Serialize invitation changes for each family and verify ownership on the server.
+async fn lock_owned_family(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    id: Uuid,
+    user: Uuid,
+) -> Result<(), Error> {
+    let owned: Option<Uuid> =
+        sqlx::query_scalar("SELECT id FROM families WHERE id=$1 AND owner_id=$2 FOR NO KEY UPDATE")
+            .bind(id)
+            .bind(user)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(|_| internal())?;
+
+    owned
+        .map(|_| ())
+        .ok_or_else(|| error(StatusCode::FORBIDDEN, "forbidden"))
+}
+
 pub async fn invite(
     State(pool): State<PgPool>,
     Path(id): Path<Uuid>,
     headers: HeaderMap,
 ) -> Result<Json<Value>, Error> {
     let user = user_id(&pool, &headers).await?;
-    let code = Uuid::new_v4().simple().to_string();
+    let mut tx = pool.begin().await.map_err(|_| internal())?;
+    lock_owned_family(&mut tx, id, user).await?;
+
+    // Return the previous code so rotation cannot immediately reissue it.
+    let previous: Option<String> =
+        sqlx::query_scalar("DELETE FROM family_invites WHERE family_id=$1 RETURNING code")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|_| internal())?;
+
+    for _ in 0..32 {
+        let code = invite_code();
+        if previous.as_deref() == Some(code.as_str()) {
+            continue;
+        }
+
+        // Collisions are handled without aborting the transaction.
+        let result = sqlx::query(
+            "INSERT INTO family_invites(code, family_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+        )
+        .bind(&code)
+        .bind(id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| internal())?;
+
+        if result.rows_affected() == 1 {
+            tx.commit().await.map_err(|_| internal())?;
+            return Ok(Json(json!({"code": code})));
+        }
+    }
+
+    Err(error(StatusCode::SERVICE_UNAVAILABLE, "invite_unavailable"))
+}
+
+pub async fn revoke_invite(
+    State(pool): State<PgPool>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+) -> Result<StatusCode, Error> {
+    let user = user_id(&pool, &headers).await?;
+    let mut tx = pool.begin().await.map_err(|_| internal())?;
+    lock_owned_family(&mut tx, id, user).await?;
+
+    sqlx::query("DELETE FROM family_invites WHERE family_id=$1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| internal())?;
+
+    tx.commit().await.map_err(|_| internal())?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// Removing a member uses the same database cleanup as leaving a family.
+// Personal wishes are detached, not deleted. The owner cannot remove themselves.
+pub async fn remove_member(
+    State(pool): State<PgPool>,
+    Path((family_id, member_id)): Path<(Uuid, Uuid)>,
+    headers: HeaderMap,
+) -> Result<StatusCode, Error> {
+    let user = user_id(&pool, &headers).await?;
+
     let result = sqlx::query(
         r#"
-            INSERT INTO family_invites (code, family_id)
-            SELECT $1, id
-            FROM families
-            WHERE id = $2 AND owner_id = $3
+        DELETE FROM family_members m USING families f
+        WHERE m.family_id=f.id AND f.id=$1 AND f.owner_id=$2
+          AND m.user_id=$3 AND m.user_id<>f.owner_id
         "#,
     )
-    .bind(&code)
-    .bind(id)
+    .bind(family_id)
     .bind(user)
+    .bind(member_id)
     .execute(&pool)
     .await
     .map_err(|_| internal())?;
-    if result.rows_affected() == 0 {
+
+    if result.rows_affected() != 1 {
         return Err(error(StatusCode::FORBIDDEN, "forbidden"));
     }
-    Ok(Json(json!({"code":code})))
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// Charge attempts outside the join transaction, including invalid codes.
+async fn charge_join_attempt(pool: &PgPool, user: Uuid) -> Result<(), Error> {
+    let attempt: Option<i32> = sqlx::query_scalar(
+        r#"
+        INSERT INTO family_join_attempts(user_id, attempts) VALUES ($1, 1)
+        ON CONFLICT (user_id) DO UPDATE SET
+            attempts = CASE
+                WHEN family_join_attempts.window_started_at <= now() - interval '15 minutes'
+                THEN 1 ELSE family_join_attempts.attempts + 1 END,
+            window_started_at = CASE
+                WHEN family_join_attempts.window_started_at <= now() - interval '15 minutes'
+                THEN now() ELSE family_join_attempts.window_started_at END
+        WHERE family_join_attempts.attempts < 10
+           OR family_join_attempts.window_started_at <= now() - interval '15 minutes'
+        RETURNING attempts
+        "#,
+    )
+    .bind(user)
+    .fetch_optional(pool)
+    .await
+    .map_err(|_| internal())?;
+
+    attempt
+        .map(|_| ())
+        .ok_or_else(|| error(StatusCode::TOO_MANY_REQUESTS, "invite_rate_limit"))
 }
 
 // Consume the invitation and add membership in the same transaction.
@@ -146,11 +315,18 @@ pub async fn join(
     Json(input): Json<Join>,
 ) -> Result<StatusCode, Error> {
     let user = user_id(&pool, &headers).await?;
+    charge_join_attempt(&pool, user).await?;
+
+    let code = input.code.trim().to_ascii_lowercase();
+    if !valid_code(&code) {
+        return Err(error(StatusCode::NOT_FOUND, "invalid_invite"));
+    }
+
     let mut tx = pool.begin().await.map_err(|_| internal())?;
     let id: Uuid = sqlx::query_scalar(
         "DELETE FROM family_invites WHERE code=$1 AND expires_at>now() RETURNING family_id",
     )
-    .bind(input.code.trim().to_ascii_lowercase())
+    .bind(code)
     .fetch_optional(&mut *tx)
     .await
     .map_err(|_| internal())?
@@ -193,4 +369,23 @@ pub async fn leave(
         return Err(error(StatusCode::FORBIDDEN, "forbidden"));
     }
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{invite_code, valid_code};
+
+    #[test]
+    fn generated_codes_have_six_lowercase_alphanumeric_characters() {
+        for _ in 0..256 {
+            assert!(valid_code(&invite_code()));
+        }
+    }
+
+    #[test]
+    fn invalid_code_formats_are_rejected() {
+        for code in ["abcde", "abcdefg", "abcde-", "ABCDEF", "ábcdef"] {
+            assert!(!valid_code(code));
+        }
+    }
 }
