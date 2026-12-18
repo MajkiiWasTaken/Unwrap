@@ -8,12 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_screen.dart';
 import '../auth/auth_session.dart';
+import '../favorites/favorites_screen.dart';
 import '../wishes/wish_editor.dart';
 import '../wishes/wish_photo.dart';
 import 'catalog_api.dart';
 import 'catalog_models.dart';
 import 'catalog_offer_ui.dart';
 import 'product_detail_screen.dart';
+import 'link_import_dialog.dart';
 import 'catalog_refresh.dart';
 
 class CatalogPanel extends StatefulWidget {
@@ -45,6 +47,7 @@ class _CatalogPanelState extends State<CatalogPanel>
   List<LiveOffer> _products = [];
   String _category = '';
   String _country = 'cz';
+  String? _merchantFilter;
   String? _error;
   bool _loading = false;
   bool _searched = false;
@@ -104,6 +107,7 @@ class _CatalogPanelState extends State<CatalogPanel>
     _requestId++;
     setState(() {
       _products = [];
+      _merchantFilter = null;
       _recentQueries = [];
       _searched = false;
       _loading = false;
@@ -238,6 +242,7 @@ class _CatalogPanelState extends State<CatalogPanel>
 
     final requestId = ++_requestId;
     final country = _country;
+    final merchant = _merchantFilter;
     if (!append) {
       _nextPage = 0;
       _loadedLimit = liveCatalogPageSize;
@@ -260,11 +265,12 @@ class _CatalogPanelState extends State<CatalogPanel>
         return;
       }
 
-      final page = await _api.search(
+      final page = await _fetchPage(
         query: query,
         country: country,
         token: account.token,
         page: _nextPage,
+        merchant: merchant,
       );
 
       if (mounted &&
@@ -329,6 +335,7 @@ class _CatalogPanelState extends State<CatalogPanel>
 
     final requestId = _requestId;
     final country = _country;
+    final merchant = _merchantFilter;
     final loadedPages = _nextPage;
     final refreshPages = loadedPages.clamp(1, _maxRefreshPages).toInt();
     final fresh = <LiveOffer>[];
@@ -341,15 +348,17 @@ class _CatalogPanelState extends State<CatalogPanel>
         _foreground &&
         requestId == _requestId &&
         authSession.value?.token == account.token &&
-        _country == country;
+        _country == country &&
+        _merchantFilter == merchant;
 
     try {
       for (var page = 0; page < refreshPages; page++) {
-        final response = await _api.search(
+        final response = await _fetchPage(
           query: query,
           country: country,
           token: account.token,
           page: page,
+          merchant: merchant,
         );
         if (!isCurrent()) return;
 
@@ -389,31 +398,60 @@ class _CatalogPanelState extends State<CatalogPanel>
     }
   }
 
+  Future<LiveCatalogPage> _fetchPage({
+    required String query,
+    required String country,
+    required String token,
+    required int page,
+    required String? merchant,
+  }) {
+    return merchant == null
+        ? _api.search(query: query, country: country, token: token, page: page)
+        : _api.searchMerchant(
+            merchant: merchant,
+            query: query,
+            country: country,
+            token: token,
+            page: page,
+          );
+  }
+
+  Future<void> _openFavorites() async {
+    final account = await _getAccount();
+    if (!mounted || account == null || _saving) return;
+    final selection = await Navigator.of(context).push<FavoriteSelection>(
+      MaterialPageRoute(builder: (_) => FavoritesScreen(account: account)),
+    );
+    if (!mounted ||
+        selection == null ||
+        authSession.value?.token != account.token)
+      return;
+
+    final product = selection.product;
+    if (product != null) {
+      await _openDetail(product.offer, country: product.country);
+      return;
+    }
+    final merchant = selection.merchant;
+    if (merchant != null) {
+      _search.clear();
+      _brand.clear();
+      setState(() {
+        _country = merchant.country;
+        _category = '';
+        _merchantFilter = merchant.merchant;
+        _filtersExpanded = false;
+      });
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+      await _submitSearch();
+    }
+  }
+
   Future<void> _importLink() async {
     final l10n = AppLocalizations.of(context)!;
-    String value = '';
     final url = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.catalogImportLink),
-        content: TextField(
-          autofocus: true,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(hintText: 'https://…'),
-          onChanged: (text) => value = text.trim(),
-          onSubmitted: (_) => Navigator.pop(context, value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, value),
-            child: Text(l10n.continueLabel),
-          ),
-        ],
-      ),
+      builder: (_) => const LinkImportDialog(),
     );
 
     if (!mounted || url == null) return;
@@ -453,7 +491,8 @@ class _CatalogPanelState extends State<CatalogPanel>
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    if (mounted) await _addProduct(offer);
+    if (mounted && authSession.value?.token == account.token)
+      await _addProduct(offer);
   }
 
   Future<AuthSession?> _getAccount() async {
@@ -495,7 +534,7 @@ class _CatalogPanelState extends State<CatalogPanel>
   }
 
   /// Products are converted to ordinary wishes using the existing editor.
-  Future<void> _addProduct(LiveOffer product) async {
+  Future<void> _addProduct(LiveOffer product, {String? country}) async {
     if (_saving) {
       return;
     }
@@ -528,7 +567,7 @@ class _CatalogPanelState extends State<CatalogPanel>
 
       final user = jsonDecode(responses[0].body) as Map<String, dynamic>;
       final families = jsonDecode(responses[1].body) as List<dynamic>;
-      final fallbackCurrency = switch (_country) {
+      final fallbackCurrency = switch (country ?? _country) {
         'cz' => 'CZK',
         'gb' => 'GBP',
         'us' => 'USD',
@@ -592,7 +631,8 @@ class _CatalogPanelState extends State<CatalogPanel>
     final activeFilters =
         (_brand.text.trim().isNotEmpty ? 1 : 0) +
         (_category.isNotEmpty ? 1 : 0) +
-        (_country != 'cz' ? 1 : 0);
+        (_country != 'cz' ? 1 : 0) +
+        (_merchantFilter != null ? 1 : 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -626,6 +666,22 @@ class _CatalogPanelState extends State<CatalogPanel>
             counterText: '',
           ),
         ),
+        if (_merchantFilter != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: InputChip(
+              avatar: const Icon(Icons.storefront_outlined, size: 18),
+              label: Text(_merchantFilter!, overflow: TextOverflow.ellipsis),
+              onDeleted: enabled
+                  ? () {
+                      setState(() => _merchantFilter = null);
+                      _scheduleSearch();
+                    }
+                  : null,
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         Row(
           children: [
@@ -703,7 +759,10 @@ class _CatalogPanelState extends State<CatalogPanel>
             ],
             onChanged: enabled
                 ? (value) {
-                    setState(() => _country = value ?? 'cz');
+                    setState(() {
+                      _country = value ?? 'cz';
+                      _merchantFilter = null;
+                    });
                     _scheduleSearch();
                   }
                 : null,
@@ -716,6 +775,7 @@ class _CatalogPanelState extends State<CatalogPanel>
                       setState(() {
                         _category = '';
                         _country = 'cz';
+                        _merchantFilter = null;
                       });
                       _scheduleSearch();
                     }
@@ -759,7 +819,7 @@ class _CatalogPanelState extends State<CatalogPanel>
     );
   }
 
-  Future<void> _openDetail(LiveOffer offer) async {
+  Future<void> _openDetail(LiveOffer offer, {String? country}) async {
     final account = authSession.value;
     if (_saving || account == null) return;
 
@@ -768,7 +828,7 @@ class _CatalogPanelState extends State<CatalogPanel>
         builder: (_) => ProductDetailScreen(
           offer: offer,
           api: _api,
-          country: _country,
+          country: country ?? _country,
           accountToken: account.token,
         ),
       ),
@@ -779,7 +839,7 @@ class _CatalogPanelState extends State<CatalogPanel>
         authSession.value?.token != account.token)
       return;
 
-    await _addProduct(selected);
+    await _addProduct(selected, country: country);
   }
 
   Widget _productCard(BuildContext context, LiveOffer product) {
@@ -913,6 +973,11 @@ class _CatalogPanelState extends State<CatalogPanel>
                           l10n.explore,
                           style: theme.textTheme.headlineMedium,
                         ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.favorites,
+                        onPressed: _saving ? null : _openFavorites,
+                        icon: const Icon(Icons.bookmarks_outlined),
                       ),
                       IconButton(
                         tooltip: l10n.catalogRefresh,

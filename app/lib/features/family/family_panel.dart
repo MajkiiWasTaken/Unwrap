@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_session.dart';
 import '../auth/auth_screen.dart';
 import '../profile/profile_avatar.dart';
 import 'family_member.dart';
+import 'family_invite_dialog.dart';
+import 'family_join_dialog.dart';
 import '../events/family_events_screen.dart';
 import 'member_screen.dart';
 
@@ -136,47 +137,6 @@ class _FamilyContentState extends State<_FamilyContent> {
         await _load();
         return true;
       }
-      if (response.statusCode == 200 && path.endsWith('/invites')) {
-        final code =
-            (jsonDecode(response.body) as Map<String, dynamic>)['code']
-                as String;
-        final l = AppLocalizations.of(context)!;
-        await showDialog<void>(
-          context: context,
-          builder: (dialog) => AlertDialog(
-            title: Text(l.familyInvite),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SelectableText(
-                  code,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 4,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(l.familyInviteHint),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialog),
-                child: Text(l.cancel),
-              ),
-              FilledButton(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: code));
-                  if (dialog.mounted) Navigator.pop(dialog);
-                },
-                child: Text(l.familyCopy),
-              ),
-            ],
-          ),
-        );
-        return true;
-      }
       setState(
         () => _error = switch (response.statusCode) {
           400 => 'input',
@@ -200,6 +160,19 @@ class _FamilyContentState extends State<_FamilyContent> {
     String? familyId,
     String initialName = '',
   }) async {
+    if (join) {
+      final code = await showDialog<String>(
+        context: context,
+        builder: (_) => const FamilyJoinDialog(),
+      );
+      if (!mounted || code == null) return;
+
+      if (await _post('/join', {'code': code})) {
+        if (mounted) widget.onCompleted?.call();
+      }
+      return;
+    }
+
     final l = AppLocalizations.of(context)!;
     final form = GlobalKey<FormState>();
     var draft = initialName;
@@ -207,40 +180,22 @@ class _FamilyContentState extends State<_FamilyContent> {
     final value = await showDialog<String>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(
-          familyId != null
-              ? l.familyRename
-              : join
-              ? l.joinFamily
-              : l.createFamily,
-        ),
+        title: Text(familyId != null ? l.familyRename : l.createFamily),
         content: Form(
           key: form,
           child: TextFormField(
             initialValue: initialName,
             autofocus: true,
-            autocorrect: !join,
-            enableSuggestions: !join,
-            maxLength: join ? 6 : 80,
-            textCapitalization: join
-                ? TextCapitalization.none
-                : TextCapitalization.sentences,
-            inputFormatters: join
-                ? [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9]'))]
-                : [],
+            maxLength: 80,
+            textCapitalization: TextCapitalization.sentences,
             onChanged: (value) => draft = value,
             validator: (value) {
-              final trimmed = value?.trim() ?? '';
-              if (join && !RegExp(r'^[a-zA-Z0-9]{6}$').hasMatch(trimmed)) {
-                return l.familyCodeFormat;
+              if (value == null || value.trim().isEmpty) {
+                return l.familyInvalidName;
               }
-              if (!join && trimmed.isEmpty) return l.familyInvalidName;
               return null;
             },
-            decoration: InputDecoration(
-              labelText: join ? l.familyCode : l.familyName,
-              hintText: join ? 'a1b2c3' : null,
-            ),
+            decoration: InputDecoration(labelText: l.familyName),
           ),
         ),
         actions: [
@@ -266,9 +221,7 @@ class _FamilyContentState extends State<_FamilyContent> {
       return;
     }
 
-    if (await _post(join ? '/join' : '', {
-      if (join) 'code': value.toLowerCase() else 'name': value,
-    })) {
+    if (await _post('', {'name': value})) {
       if (mounted) widget.onCompleted?.call();
     }
   }
@@ -507,7 +460,13 @@ class _FamilyContentState extends State<_FamilyContent> {
                       OutlinedButton(
                         onPressed: _busy
                             ? null
-                            : () => _post('/${family['id']}/invites', {}),
+                            : () => showFamilyInvite(
+                                context,
+                                widget.account,
+                                FamilyGroup.fromJson(
+                                  family as Map<String, dynamic>,
+                                ),
+                              ),
                         child: Text(l.familyInvite),
                       )
                     else

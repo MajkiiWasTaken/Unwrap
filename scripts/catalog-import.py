@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -37,25 +38,68 @@ CURRENCIES = {"CZK", "EUR", "GBP", "USD"}
 
 
 def env_value(name):
+    value = os.environ.get(name)
+    if value:
+        return value
     for line in reversed(ENV.read_text().splitlines()):
         if line.startswith(name + "="):
             return line.split("=", 1)[1].strip()
     raise ValueError(f"{name} missing from deploy/.env")
 
 
-def docker_prefix():
-    result = subprocess.run(
-        ["docker", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
-    return ["docker"] if result.returncode == 0 else ["sudo", "docker"]
+class CatalogDatabaseError(RuntimeError):
+    """Database access failed without exposing connection secrets."""
 
 
-def psql_command():
-    return docker_prefix() + [
-        "compose", "--env-file", str(ENV), "-f", str(COMPOSE),
-        "exec", "-T", "postgres", "psql", "-X", "-U", "unwrap",
-        "-d", "unwrap", "-v", "ON_ERROR_STOP=1",
+def psql_connection():
+    # Prefer the local PostgreSQL client. The database is already published
+    # on loopback, so long-running index updates do not need Docker or sudo.
+    options = [
+        "-X", "-w", "-U", "unwrap", "-d", "unwrap",
+        "-v", "ON_ERROR_STOP=1",
     ]
+    if shutil.which("psql"):
+        environment = dict(os.environ)
+        environment["PGPASSWORD"] = env_value("UNWRAP_DB_PASSWORD")
+        environment["PGCONNECT_TIMEOUT"] = "10"
+        command = [
+            "psql", "-h", os.environ.get("UNWRAP_DB_HOST", "127.0.0.1"),
+            "-p", os.environ.get("UNWRAP_DB_PORT", "5433"),
+        ]
+        return command + options, environment
+
+    # Keep Docker support for machines with password-free Docker access.
+    if shutil.which("docker"):
+        result = subprocess.run(
+            ["docker", "info"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode == 0:
+            command = [
+                "docker", "compose", "--env-file", str(ENV),
+                "-f", str(COMPOSE), "exec", "-T", "postgres", "psql",
+            ]
+            return command + options, None
+
+    raise CatalogDatabaseError(
+        "Install the local PostgreSQL client (psql) or use Docker with "
+        "existing user access. Background updates never request sudo."
+    )
+
+
+def run_psql(arguments, **kwargs):
+    command, environment = psql_connection()
+    try:
+        return subprocess.run(
+            command + arguments, env=environment, **kwargs,
+        )
+    except subprocess.CalledProcessError as error:
+        # Do not log the full command or SQL data.
+        raise CatalogDatabaseError(
+            f"PostgreSQL command failed (exit {error.returncode}). "
+            "Check that the database is running and deploy/.env is correct."
+        ) from error
 
 
 def clean(text):
@@ -206,15 +250,15 @@ def save_feed(source, rows):
         """)
         arguments.extend(["-v", f"revision={source['revision']}"])
     buffer.write("COMMIT;\n")
-    subprocess.run(
-        psql_command() + arguments,
+    run_psql(
+        arguments,
         input=buffer.getvalue(), text=True, check=True,
     )
 
 
 class SearchIndex:
     def __init__(self):
-        self.address = "http://127.0.0.1:7700"
+        self.address = os.environ.get("UNWRAP_MEILI_URL", "http://127.0.0.1:7700").rstrip("/")
         self.key = env_value("UNWRAP_MEILI_KEY")
 
     def request(self, method, path, data=None):
@@ -282,8 +326,8 @@ class SearchIndex:
         """
         # Bound each sync cycle; a persistent outbox preserves the remainder.
         for _ in range(20):
-            result = subprocess.run(
-                psql_command() + ["-At", "-c", query],
+            result = run_psql(
+                ["-At", "-c", query],
                 text=True, capture_output=True, check=True,
             )
             changes = [json.loads(line) for line in result.stdout.splitlines()]
@@ -308,8 +352,8 @@ class SearchIndex:
                 USING jsonb_to_recordset(:'changes'::jsonb) AS a(id text, revision bigint)
                 WHERE c.id = a.id AND c.revision = a.revision;
             """
-            subprocess.run(
-                psql_command() + ["-q", "-v", f"changes={acknowledged}"],
+            run_psql(
+                ["-q", "-v", f"changes={acknowledged}"],
                 input=sql, text=True, check=True,
             )
             print(f"Search index: {len(offers)} updated, {len(removed)} removed", flush=True)
@@ -336,8 +380,9 @@ class SearchIndex:
                     ORDER BY id
                 ) offer
             """
+            command, environment = psql_connection()
             with subprocess.Popen(
-                psql_command() + ["-At", "-c", query],
+                command + ["-At", "-c", query], env=environment,
                 stdout=subprocess.PIPE, text=True,
             ) as process:
                 while True:
@@ -357,11 +402,11 @@ class SearchIndex:
 
 
 def imported_revisions():
-    command = psql_command() + [
+    arguments = [
         "-At", "-c",
         "SELECT row_to_json(r) FROM catalog_feed_revisions r",
     ]
-    result = subprocess.run(command, text=True, capture_output=True, check=True)
+    result = run_psql(arguments, text=True, capture_output=True, check=True)
     records = [json.loads(line) for line in result.stdout.splitlines()]
     return {record["source_id"]: record["revision"] for record in records}
 
@@ -406,8 +451,8 @@ def prune_revoked_awin_feeds(sources):
             );
         COMMIT;
     """
-    subprocess.run(
-        psql_command() + ["-q", "-v", f"sources={ids}"],
+    run_psql(
+        ["-q", "-v", f"sources={ids}"],
         input=sql, text=True, check=True,
     )
 
@@ -499,7 +544,10 @@ def main():
     os.umask(0o077)
     force_rebuild = True
     while True:
-        with (ROOT / "deploy/.env.catalog.lock").open("a") as lock:
+        lock_path = Path(os.environ.get(
+            "UNWRAP_CATALOG_LOCK", str(ROOT / "deploy/.env.catalog.lock")
+        ))
+        with lock_path.open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -517,7 +565,8 @@ def main():
                             raise SystemExit(1)
                 except Exception as error:
                     force_rebuild = True
-                    print(f"Catalog refresh failed ({type(error).__name__})", file=sys.stderr)
+                    message = str(error) if isinstance(error, CatalogDatabaseError) else type(error).__name__
+                    print(f"Catalog refresh failed: {message}", file=sys.stderr, flush=True)
                     if not args.watch:
                         raise SystemExit(1)
 

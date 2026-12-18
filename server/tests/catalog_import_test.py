@@ -2,8 +2,10 @@
 
 import importlib.util
 import sys
+import subprocess
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/catalog-import.py"
@@ -62,6 +64,38 @@ class CatalogImportTests(unittest.TestCase):
             CATALOG.parse_feed(b"<SHOP><SHOPITEM><PRODUCT>x</PRODUCT></SHOPITEM></SHOP>", SOURCE),
             [],
         )
+
+
+class CatalogConnectionTests(unittest.TestCase):
+    def test_local_client_does_not_need_docker(self):
+        with patch.object(CATALOG.shutil, "which", return_value="/usr/bin/psql"), \
+             patch.object(CATALOG, "env_value", return_value="test-password"), \
+             patch.object(CATALOG.subprocess, "run") as run:
+            CATALOG.run_psql(["-c", "SELECT 1"], check=True)
+
+        command = run.call_args.args[0]
+        self.assertEqual(command[:5], ["psql", "-h", "127.0.0.1", "-p", "5433"])
+        self.assertIn("-w", command)
+        self.assertNotIn("test-password", command)
+        self.assertEqual(run.call_args.kwargs["env"]["PGPASSWORD"], "test-password")
+
+    def test_existing_docker_access_is_supported(self):
+        with patch.object(CATALOG.shutil, "which", side_effect=lambda name: name if name == "docker" else None), \
+             patch.object(CATALOG.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+            command, environment = CATALOG.psql_connection()
+
+        self.assertEqual(command[:2], ["docker", "compose"])
+        self.assertNotIn("sudo", command)
+        self.assertIsNone(environment)
+
+    def test_inaccessible_docker_never_prompts_for_sudo(self):
+        with patch.object(CATALOG.shutil, "which", side_effect=lambda name: name if name == "docker" else None), \
+             patch.object(CATALOG.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)) as run:
+            with self.assertRaises(CATALOG.CatalogDatabaseError):
+                CATALOG.psql_connection()
+
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0], ["docker", "info"])
 
 
 if __name__ == "__main__":

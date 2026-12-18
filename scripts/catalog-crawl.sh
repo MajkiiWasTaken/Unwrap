@@ -33,9 +33,12 @@ if [[ ! -f "$config" ]]; then
     exit 1
 fi
 
-# Authenticate before the background publisher needs Docker.
-if ! docker info >/dev/null 2>&1; then
-    sudo -v
+# The index publisher cannot request credentials from the background.
+# Prefer a local psql client; existing direct Docker access also works.
+if ! command -v psql >/dev/null 2>&1 && ! docker info >/dev/null 2>&1; then
+    echo "Install the PostgreSQL client (psql) before starting the crawler." >&2
+    echo "On CachyOS: sudo pacman -S postgresql" >&2
+    exit 1
 fi
 
 cargo build --manifest-path "$root/server/Cargo.toml" --bin catalog-crawler

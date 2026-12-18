@@ -42,6 +42,7 @@ class _WishEditorState extends State<WishEditor> {
   bool _removePhoto = false;
   bool _picking = false;
   bool _shared = false;
+  bool _public = false;
   String get _existingImageUrl =>
       (widget.wish ?? widget.draft)?['image_url'] as String? ?? '';
 
@@ -95,6 +96,11 @@ class _WishEditorState extends State<WishEditor> {
     );
     _currency = w?['currency'] as String? ?? 'CZK';
     _family = w?['family_id'] as String?;
+    // New personal wishes are shared across families by default.
+    // Existing private wishes and event drafts retain their visibility.
+    _public = widget.wish == null
+        ? _family == null
+        : w?['public_shared'] == true;
     _event = w?['event_id'] as String?;
     final matchingFamilies = widget.families.where(
       (family) => family['id'] == _family,
@@ -248,6 +254,7 @@ class _WishEditorState extends State<WishEditor> {
         'image_url': isCatalogImage(_existingImageUrl) ? _existingImageUrl : '',
       'price_minor': price == null ? null : (price * 100).round(),
       'currency': _currency,
+      'public_shared': _public,
       'family_id': _family,
       'event_id': _event,
       'recipients': _recipients.toList(),
@@ -294,10 +301,17 @@ class _WishEditorState extends State<WishEditor> {
                   Text(l.wishVisibility, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    initialValue: _family ?? '',
+                    initialValue: _public ? 'public' : _family ?? '',
                     isExpanded: true,
-                    decoration: InputDecoration(labelText: l.family),
+                    decoration: const InputDecoration(),
                     items: [
+                      DropdownMenuItem(
+                        value: 'public',
+                        child: Text(
+                          l.wishPublic,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       DropdownMenuItem(value: '', child: Text(l.wishPrivate)),
                       for (final f in widget.families)
                         DropdownMenuItem(
@@ -306,7 +320,8 @@ class _WishEditorState extends State<WishEditor> {
                         ),
                     ],
                     onChanged: (v) => setState(() {
-                      _family = v == '' ? null : v;
+                      _public = v == 'public';
+                      _family = _public || v == '' ? null : v;
                       _event = null;
                       _recipients.clear();
                       _shared = false;
@@ -314,7 +329,11 @@ class _WishEditorState extends State<WishEditor> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _family == null ? l.wishPrivateHint : l.wishFamilyHint,
+                    _public
+                        ? l.wishPublicHint
+                        : _family == null
+                        ? l.wishPrivateHint
+                        : l.wishFamilyHint,
                     style: theme.textTheme.bodySmall,
                   ),
                   if (events.isNotEmpty) ...[

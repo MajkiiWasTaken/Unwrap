@@ -3,6 +3,7 @@ import 'core/settings/settings_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/welcome_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/startup/startup_gate.dart';
 import 'l10n/app_localizations.dart';
 
 class UnwrapApp extends StatelessWidget {
@@ -35,9 +36,12 @@ class UnwrapApp extends StatelessWidget {
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: settings.onboarded
-          ? HomeShell(settings: settings)
-          : WelcomeScreen(settings: settings),
+      home: StartupGate(
+        playAnimation: settings.playStartupAnimation,
+        child: settings.onboarded
+            ? HomeShell(settings: settings)
+            : WelcomeScreen(settings: settings),
+      ),
     ),
   );
 }

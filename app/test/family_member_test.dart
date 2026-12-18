@@ -68,4 +68,16 @@ void main() {
       );
     },
   );
+
+  test('public wish appears in all shared family profiles of its author', () {
+    final wish = {
+      'public_shared': true,
+      'creator_id': 'member',
+      'family_id': null,
+      'recipients': [],
+    };
+    expect(isMemberWish(wish, memberId: 'member', familyId: 'a'), isTrue);
+    expect(isMemberWish(wish, memberId: 'member', familyId: 'b'), isTrue);
+    expect(isMemberWish(wish, memberId: 'other', familyId: 'b'), isFalse);
+  });
 }

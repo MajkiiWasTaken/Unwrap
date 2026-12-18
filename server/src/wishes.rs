@@ -23,6 +23,8 @@ pub struct Input {
     image_url: String,
     price_minor: Option<i64>,
     currency: String,
+    #[serde(default)]
+    public_shared: bool,
     family_id: Option<Uuid>,
     event_id: Option<Uuid>,
     recipients: Vec<Uuid>,
@@ -39,6 +41,7 @@ struct Recipient {
 struct Wish {
     id: Uuid,
     creator_id: Uuid,
+    public_shared: bool,
     family_id: Option<Uuid>,
     event_id: Option<Uuid>,
     title: String,
@@ -85,16 +88,19 @@ pub async fn list(
         .map_err(|_| internal())?;
     let mut wishes = sqlx::query_as::<_, Wish>(
         r#"
-        SELECT w.id,w.creator_id,w.family_id,w.event_id,w.title,w.note,w.product_url,w.image_url,
+        SELECT w.id,w.creator_id,w.public_shared,w.family_id,w.event_id,w.title,w.note,w.product_url,w.image_url,
                w.price_minor,w.currency,(w.photo IS NOT NULL) AS has_photo,w.creator_id=$1 AS can_edit,
                EXISTS(SELECT 1 FROM wish_recipients r WHERE r.wish_id=w.id AND r.user_id=$1 AND NOT r.accepted) AS pending_for_me
         FROM wishes w WHERE
         (w.family_id IS NULL AND w.creator_id=$1) OR
-        (EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=w.family_id AND m.user_id=$1)
-         AND EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=w.family_id AND m.user_id=w.creator_id)
+        (EXISTS(
+            SELECT 1 FROM wish_family_access a
+            JOIN family_members m ON m.family_id=a.family_id
+            WHERE a.wish_id=w.id AND m.user_id=$1
+         )
          AND (w.creator_id=$1 OR EXISTS(SELECT 1 FROM wish_recipients r WHERE r.wish_id=w.id AND r.user_id=$1)
           OR NOT EXISTS(SELECT 1 FROM wish_recipients r WHERE r.wish_id=w.id AND NOT r.accepted)))
-        ORDER BY w.created_at DESC
+        ORDER BY w.created_at DESC, w.id
     "#
     )
         .bind(user)
@@ -137,6 +143,10 @@ async fn write(
     id: Option<Uuid>,
     input: Input,
 ) -> Result<StatusCode, Error> {
+    // Joint wishes and family occasions retain their explicit family context.
+    if input.public_shared && (input.family_id.is_some() || input.event_id.is_some()) {
+        return Err(invalid());
+    }
     let title = input.title.trim();
     if title.is_empty()
         || title.chars().count() > 160
@@ -241,7 +251,8 @@ async fn write(
                 END,
                 price_minor = $7,
                 currency = $8,
-                event_id = $10
+                event_id = $10,
+                public_shared = $11
             WHERE id = $1
         "#,
         )
@@ -255,6 +266,7 @@ async fn write(
         .bind(&input.currency)
         .bind(input.remove_photo)
         .bind(input.event_id)
+        .bind(input.public_shared)
         .execute(&mut *tx)
         .await
         .map_err(|_| internal())?;
@@ -268,8 +280,8 @@ async fn write(
         sqlx::query(
             r#"
             INSERT INTO wishes (id, creator_id, family_id, title, note, product_url,
-                photo, price_minor, currency, image_url, event_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                photo, price_minor, currency, image_url, event_id, public_shared)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         "#,
         )
         .bind(wish_id)
@@ -287,6 +299,7 @@ async fn write(
             input.image_url.as_str()
         })
         .bind(input.event_id)
+        .bind(input.public_shared)
         .execute(&mut *tx)
         .await
         .map_err(|_| internal())?;
@@ -309,6 +322,7 @@ async fn write(
             .await
             .map_err(|_| internal())?;
     }
+    crate::notifications::sync_wish(&mut tx, wish_id, true).await?;
     tx.commit().await.map_err(|_| internal())?;
     if id.is_some() {
         Ok(StatusCode::NO_CONTENT)
@@ -405,6 +419,7 @@ pub async fn decide(
             .await
             .map_err(|_| internal())?;
     }
+    crate::notifications::sync_wish(&mut tx, id, false).await?;
     tx.commit().await.map_err(|_| internal())?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -420,8 +435,11 @@ pub async fn photo(
         r#"
         SELECT w.photo FROM wishes w WHERE w.id=$2 AND w.photo IS NOT NULL AND (
           (w.family_id IS NULL AND w.creator_id=$1) OR
-          (EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=w.family_id AND m.user_id=$1)
-           AND EXISTS(SELECT 1 FROM family_members m WHERE m.family_id=w.family_id AND m.user_id=w.creator_id)
+          (EXISTS(
+              SELECT 1 FROM wish_family_access a
+              JOIN family_members m ON m.family_id=a.family_id
+              WHERE a.wish_id=w.id AND m.user_id=$1
+           )
            AND (w.creator_id=$1 OR EXISTS(SELECT 1 FROM wish_recipients r WHERE r.wish_id=w.id AND r.user_id=$1)
             OR NOT EXISTS(SELECT 1 FROM wish_recipients r WHERE r.wish_id=w.id AND NOT r.accepted))))
     "#

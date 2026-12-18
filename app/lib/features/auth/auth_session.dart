@@ -1,13 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
-const apiBase = String.fromEnvironment(
-  'UNWRAP_API_URL',
-  defaultValue: 'http://127.0.0.1:8080',
-);
+import '../../core/settings/api_config.dart';
+
+export '../../core/settings/api_config.dart' show apiBase;
 
 class AuthSession {
   const AuthSession(
@@ -18,6 +19,7 @@ class AuthSession {
     this.bio = '',
     this.avatarVersion,
     this.birthday,
+    this.emailVerified = false,
   });
 
   factory AuthSession.fromUser(String token, Map<String, dynamic> user) {
@@ -29,6 +31,7 @@ class AuthSession {
       bio: user['bio'] as String? ?? '',
       avatarVersion: user['avatar_version'] as String?,
       birthday: user['birthday'] as String?,
+      emailVerified: user['email_verified'] == true,
     );
   }
 
@@ -39,19 +42,39 @@ class AuthSession {
   final String bio;
   final String? avatarVersion;
   final String? birthday;
+  final bool emailVerified;
+
+  AuthSession withVerifiedEmail() => AuthSession(
+    token,
+    name,
+    email,
+    userId: userId,
+    bio: bio,
+    avatarVersion: avatarVersion,
+    birthday: birthday,
+    emailVerified: true,
+  );
 }
 
 final authSession = ValueNotifier<AuthSession?>(null);
 final sessionRestoreFailed = ValueNotifier<bool>(false);
 const _storage = FlutterSecureStorage();
-const _sessionKey = 'unwrap.session.$apiBase';
+final _sessionKey = 'unwrap.session.$apiBase';
 bool _restoring = false;
 int _generation = 0;
 
 /// Persist only the token in the system secure store, never the password.
 Future<void> saveSession(AuthSession session) async {
   _generation++;
-  await _storage.write(key: _sessionKey, value: session.token);
+  if (kIsWeb) {
+    // The browser stores the real credential in a Secure HttpOnly cookie.
+    if (!session.token.startsWith('web.')) {
+      throw StateError('Expected a browser session');
+    }
+  } else {
+    await _storage.write(key: _sessionKey, value: session.token);
+  }
+  _clearImageCache();
   authSession.value = session;
   sessionRestoreFailed.value = false;
 }
@@ -62,7 +85,36 @@ Future<void> restoreSession() async {
   _restoring = true;
   final generation = _generation;
   try {
-    final token = await _storage.read(key: _sessionKey);
+    if (kIsWeb) {
+      final response = await http
+          .post(
+            Uri.parse('$apiBase/api/v1/auth/web-session'),
+            headers: {'X-Unwrap-Web': '1'},
+          )
+          .timeout(const Duration(seconds: 5));
+      if (generation != _generation) return;
+      if (response.statusCode == 401) {
+        sessionRestoreFailed.value = false;
+        return;
+      }
+      if (response.statusCode != 200) {
+        throw StateError('Browser session unavailable');
+      }
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final token = data['token'] as String;
+      if (!token.startsWith('web.')) {
+        throw StateError('Invalid browser session');
+      }
+      authSession.value = AuthSession.fromUser(
+        token,
+        data['user'] as Map<String, dynamic>,
+      );
+      sessionRestoreFailed.value = false;
+      return;
+    }
+    final token = await _storage
+        .read(key: _sessionKey)
+        .timeout(const Duration(seconds: 4));
     if (generation != _generation) return;
     if (token == null) {
       sessionRestoreFailed.value = false;
@@ -76,7 +128,9 @@ Future<void> restoreSession() async {
         .timeout(const Duration(seconds: 5));
     if (generation != _generation) return;
     if (response.statusCode == 401) {
-      await _storage.delete(key: _sessionKey);
+      await _storage
+          .delete(key: _sessionKey)
+          .timeout(const Duration(seconds: 4));
       sessionRestoreFailed.value = false;
       return;
     }
@@ -107,7 +161,68 @@ Future<void> signOut() async {
     throw StateError('Logout failed');
   }
   _generation++;
-  await _storage.delete(key: _sessionKey);
+  if (!kIsWeb) await _storage.delete(key: _sessionKey);
+  _clearImageCache();
   authSession.value = null;
   sessionRestoreFailed.value = false;
+}
+
+// Do not retain decoded private profile or wish images across accounts.
+void _clearImageCache() {
+  PaintingBinding.instance.imageCache.clear();
+  PaintingBinding.instance.imageCache.clearLiveImages();
+}
+
+class DeleteAccountException implements Exception {
+  const DeleteAccountException(this.status);
+  final int status;
+}
+
+/// Keep the session until the server confirms the irreversible operation.
+Future<void> deleteAccount({
+  required AuthSession account,
+  required String password,
+  required Map<String, String> successors,
+}) async {
+  if (authSession.value?.token != account.token) {
+    throw const DeleteAccountException(401);
+  }
+  final response = await http
+      .post(
+        Uri.parse('$apiBase/api/v1/auth/delete-account'),
+        headers: {
+          'Authorization': 'Bearer ${account.token}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'password': password, 'successors': successors}),
+      )
+      .timeout(const Duration(seconds: 30));
+  if (response.statusCode != 204) {
+    throw DeleteAccountException(response.statusCode);
+  }
+
+  if (authSession.value?.token == account.token) {
+    _generation++;
+    // Server-side deletion has already invalidated every session.
+    _clearImageCache();
+    authSession.value = null;
+    sessionRestoreFailed.value = false;
+    try {
+      if (!kIsWeb) {
+        await _storage
+            .delete(key: _sessionKey)
+            .timeout(const Duration(seconds: 4));
+      }
+    } catch (_) {
+      // A stale local token will be rejected by the server on the next launch.
+    }
+  }
+  // Remove only this account's local search history, not guest wishes.
+  final id = account.userId;
+  if (id != null) {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove('unwrap.catalog.history.$id');
+    } catch (_) {}
+  }
 }

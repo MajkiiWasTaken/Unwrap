@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_session.dart';
+import '../auth/email_recovery_screen.dart';
 import '../events/event_models.dart';
 import 'profile_api.dart';
 import 'profile_avatar.dart';
@@ -200,6 +201,38 @@ class _ProfileAccountState extends State<ProfileAccount> {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        const SizedBox(height: 8),
+        if (account.emailVerified)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.verified_outlined,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(child: Text(l10n.recoveryEmailVerified)),
+            ],
+          )
+        else
+          Column(
+            children: [
+              Text(l10n.recoveryEmailNotVerified),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              EmailRecoveryScreen.verify(account: account),
+                        ),
+                      ),
+                child: Text(l10n.recoveryVerifyEmail),
+              ),
+            ],
+          ),
         if (account.avatarVersion != null)
           TextButton(
             onPressed: _busy ? null : () => _perform(_api.removeAvatar),

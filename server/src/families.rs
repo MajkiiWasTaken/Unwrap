@@ -190,14 +190,58 @@ async fn lock_owned_family(
         .ok_or_else(|| error(StatusCode::FORBIDDEN, "forbidden"))
 }
 
+/// Explicit rotation keeps the existing POST contract for older clients.
 pub async fn invite(
     State(pool): State<PgPool>,
     Path(id): Path<Uuid>,
     headers: HeaderMap,
 ) -> Result<Json<Value>, Error> {
     let user = user_id(&pool, &headers).await?;
+    issue_invite(&pool, id, user, false).await
+}
+
+/// Opening the invite dialog must not invalidate an invitation already sent.
+pub async fn ensure_invite(
+    State(pool): State<PgPool>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, Error> {
+    let user = user_id(&pool, &headers).await?;
+    issue_invite(&pool, id, user, true).await
+}
+
+async fn issue_invite(
+    pool: &PgPool,
+    id: Uuid,
+    user: Uuid,
+    reuse_existing: bool,
+) -> Result<Json<Value>, Error> {
     let mut tx = pool.begin().await.map_err(|_| internal())?;
     lock_owned_family(&mut tx, id, user).await?;
+
+    if reuse_existing {
+        // Use database time for expiry and synchronize with concurrent joins.
+        let current: Option<(String, i64)> = sqlx::query_as(
+            r#"
+            SELECT code, EXTRACT(EPOCH FROM expires_at)::bigint
+            FROM family_invites
+            WHERE family_id = $1 AND expires_at > now()
+            FOR UPDATE
+            "#,
+        )
+        .bind(id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(|_| internal())?;
+
+        if let Some((code, expires_at)) = current {
+            tx.commit().await.map_err(|_| internal())?;
+            return Ok(Json(json!({
+                "code": code,
+                "expires_at": expires_at,
+            })));
+        }
+    }
 
     // Return the previous code so rotation cannot immediately reissue it.
     let previous: Option<String> =
@@ -214,18 +258,26 @@ pub async fn invite(
         }
 
         // Collisions are handled without aborting the transaction.
-        let result = sqlx::query(
-            "INSERT INTO family_invites(code, family_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+        let expiry: Option<i64> = sqlx::query_scalar(
+            r#"
+            INSERT INTO family_invites(code, family_id)
+            VALUES ($1, $2)
+            ON CONFLICT DO NOTHING
+            RETURNING EXTRACT(EPOCH FROM expires_at)::bigint
+            "#,
         )
         .bind(&code)
         .bind(id)
-        .execute(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await
         .map_err(|_| internal())?;
 
-        if result.rows_affected() == 1 {
+        if let Some(expires_at) = expiry {
             tx.commit().await.map_err(|_| internal())?;
-            return Ok(Json(json!({"code": code})));
+            return Ok(Json(json!({
+                "code": code,
+                "expires_at": expires_at,
+            })));
         }
     }
 

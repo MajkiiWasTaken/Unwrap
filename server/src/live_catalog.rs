@@ -29,7 +29,7 @@ fn default_country() -> String {
     "cz".into()
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, sqlx::FromRow)]
 pub struct Offer {
     pub id: String,
     pub title: String,

@@ -1,0 +1,10 @@
+.git
+**/target
+**/.dart_tool
+**/build
+**/.env
+**/.env.*
+**/*.dump
+**/*.sql.gz
+**/*.zip
+**/__pycache__

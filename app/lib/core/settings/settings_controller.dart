@@ -15,6 +15,8 @@ class SettingsController extends ChangeNotifier {
     return value == 'cs' || value == 'en' ? Locale(value!) : null;
   }
 
+  bool get playStartupAnimation =>
+      _preferences.getBool('playStartupAnimation') ?? true;
   bool get onboarded => _preferences.getBool('onboarded') ?? false;
   List<String> get wishes => _preferences.getStringList('wishes') ?? [];
 
@@ -25,6 +27,11 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setLanguage(String value) async {
     await _preferences.setString('language', value);
+    notifyListeners();
+  }
+
+  Future<void> setPlayStartupAnimation(bool value) async {
+    await _preferences.setBool('playStartupAnimation', value);
     notifyListeners();
   }
 

@@ -50,7 +50,7 @@ pub async fn summary(
             (SELECT count(*) FROM family_members WHERE user_id = $1) AS family_count,
             (SELECT count(*) FROM gift_reservations g
                 JOIN gift_reservation_access a ON a.wish_id = g.wish_id
-                    AND a.family_id = g.family_id AND a.user_id = $1
+                    AND a.user_id = $1
                 WHERE g.buyer_id = $1) AS reserved_count,
             (SELECT count(*) FROM my_wishes w
                 JOIN wish_recipients r ON r.wish_id = w.id

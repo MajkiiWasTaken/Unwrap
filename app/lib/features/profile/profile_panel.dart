@@ -4,7 +4,10 @@ import '../../core/settings/settings_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_screen.dart';
 import '../auth/auth_session.dart';
+import '../startup/animation_preview.dart';
 import 'profile_account.dart';
+import 'about_panel.dart';
+import 'delete_account_screen.dart';
 
 /// Account actions, appearance and language preferences.
 class ProfilePanel extends StatelessWidget {
@@ -107,6 +110,24 @@ class ProfilePanel extends StatelessWidget {
             if (value != null) settings.setTheme(value);
           },
         ),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.startupAnimationSetting),
+          subtitle: Text(l10n.startupAnimationHint),
+          value: settings.playStartupAnimation,
+          onChanged: settings.setPlayStartupAnimation,
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.play_circle_outline),
+          title: Text(l10n.startupAnimationPreview),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => const AnimationPreview(),
+          ),
+        ),
         const SizedBox(height: 24),
         Text(l10n.language, style: theme.textTheme.titleLarge),
         const SizedBox(height: 12),
@@ -122,6 +143,8 @@ class ProfilePanel extends StatelessWidget {
           },
         ),
         const SizedBox(height: 24),
+        const AboutPanel(),
+        const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => settings.setOnboarded(false),
           child: Text(l10n.restartOnboarding),

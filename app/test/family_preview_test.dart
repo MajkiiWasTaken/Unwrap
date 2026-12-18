@@ -60,4 +60,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Member 5'), findsNothing);
   });
+
+  testWidgets('invite opens the selected family rather than management', (
+    tester,
+  ) async {
+    const account = AuthSession('token', 'Me', 'me@example.test', userId: 'me');
+    const families = [
+      FamilyGroup(id: 'a', name: 'Family A', members: [], isOwner: true),
+      FamilyGroup(id: 'b', name: 'Family B', members: [], isOwner: true),
+    ];
+    String? invited;
+    var managementOpened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FamilyPreview(
+            account: account,
+            families: families,
+            onManage: () => managementOpened = true,
+            onMemberClosed: () {},
+            onInvite: (family) async {
+              invited = family.id;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Invite member'));
+    await tester.pumpAndSettle();
+    expect(invited, 'a');
+    await tester.tap(find.text('Family A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Family B').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Invite member'));
+    await tester.pumpAndSettle();
+    expect(invited, 'b');
+    expect(managementOpened, isFalse);
+  });
 }

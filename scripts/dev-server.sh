@@ -15,5 +15,17 @@ export DATABASE_URL="postgres://unwrap:${password}@127.0.0.1:5433/unwrap"
 if [[ -z "${UNWRAP_MEILI_KEY:-}" ]]; then
     export UNWRAP_MEILI_KEY="$(sed -n 's/^UNWRAP_MEILI_KEY=//p' deploy/.env | tail -n 1)"
 fi
+# Read only supported mail keys as literal values (no shell evaluation).
+if [[ -f deploy/.env.mail ]]; then
+    while IFS='=' read -r name value || [[ -n "$name" ]]; do
+        case "$name" in
+            UNWRAP_MAIL_MODE|UNWRAP_MAIL_SECRET|UNWRAP_SMTP_HOST|UNWRAP_SMTP_PORT|UNWRAP_SMTP_USERNAME|UNWRAP_SMTP_PASSWORD|UNWRAP_SMTP_FROM)
+                if [[ ! -v "$name" ]]; then
+                    export "$name=$value"
+                fi
+                ;;
+        esac
+    done < deploy/.env.mail
+fi
 cd server
 exec cargo run

@@ -1,14 +1,20 @@
+mod account;
 mod auth;
 mod catalog;
 mod dashboard;
+mod email_recovery;
 mod events;
 mod families;
+mod favorites;
 mod live_catalog;
+mod mailer;
+mod notifications;
 mod product_preview;
 mod profile;
 mod public_network;
 mod remote_http;
 mod reservations;
+mod web_session;
 mod wishes;
 
 use axum::{
@@ -31,18 +37,75 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     sqlx::migrate!("../database/migrations").run(&pool).await?;
 
+    web_session::validate_configuration()?;
+    mailer::configure()?;
+
     // Wish creation and updates accept larger bodies for embedded photos.
     let app = Router::new()
         .route("/health", get(|| async { "OK" }))
+        .route("/ready", get(readiness))
+        .route("/account/delete", get(account::delete_page))
+        .route("/account/delete.css", get(account::delete_style))
+        .route("/account/delete.js", get(account::delete_script))
         .route("/api/v1/catalog", get(catalog::search))
         .route("/api/v1/catalog/live", get(live_catalog::search))
         .route("/api/v1/catalog/preview", get(product_preview::preview))
         .route("/api/v1/catalog/image", get(product_preview::image))
+        .route("/api/v1/favorites", get(favorites::list))
+        .route("/api/v1/favorites/products", put(favorites::save_product))
+        .route(
+            "/api/v1/favorites/products/{id}",
+            delete(favorites::remove_product),
+        )
+        .route(
+            "/api/v1/favorites/products/{id}/history",
+            get(favorites::price_history),
+        )
+        .route("/api/v1/favorites/merchants", put(favorites::save_merchant))
+        .route(
+            "/api/v1/favorites/merchants/{id}",
+            delete(favorites::remove_merchant),
+        )
+        .route(
+            "/api/v1/favorites/merchant-offers",
+            get(favorites::shop_offers),
+        )
         .route("/api/v1/auth/register", post(auth::register))
         .route("/api/v1/auth/login", post(auth::login))
         .route("/api/v1/auth/logout", post(auth::logout))
+        .route("/api/v1/auth/web-session", post(auth::restore_web))
+        .route(
+            "/api/v1/auth/email/request",
+            post(email_recovery::request_verification),
+        )
+        .route(
+            "/api/v1/auth/email/confirm",
+            post(email_recovery::confirm_verification),
+        )
+        .route(
+            "/api/v1/auth/password/request",
+            post(email_recovery::request_reset),
+        )
+        .route(
+            "/api/v1/auth/password/reset",
+            post(email_recovery::reset_password),
+        )
+        .route("/api/v1/auth/delete-account", post(account::remove))
         .route("/api/v1/me", get(auth::me))
         .route("/api/v1/dashboard", get(dashboard::summary))
+        .route("/api/v1/notifications", get(notifications::inbox))
+        .route(
+            "/api/v1/notifications/settings",
+            put(notifications::settings),
+        )
+        .route(
+            "/api/v1/notifications/read-all",
+            put(notifications::mark_all_read),
+        )
+        .route(
+            "/api/v1/notifications/{id}/read",
+            put(notifications::mark_read),
+        )
         .route("/api/v1/profile", put(profile::update))
         .route(
             "/api/v1/profile/avatar",
@@ -64,7 +127,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .route(
             "/api/v1/families/{id}/invites",
-            post(families::invite).delete(families::revoke_invite),
+            post(families::invite)
+                .put(families::ensure_invite)
+                .delete(families::revoke_invite),
         )
         .route(
             "/api/v1/families/{id}/members/{member}",
@@ -99,7 +164,41 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind(&address).await?;
 
     println!("Unwrap API listening on {address}");
-    axum::serve(listener, app).await?;
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
 
     Ok(())
+}
+
+// Readiness checks database availability, not catalog crawling progress.
+async fn readiness(
+    axum::extract::State(pool): axum::extract::State<sqlx::PgPool>,
+) -> axum::http::StatusCode {
+    use axum::http::StatusCode;
+    match tokio::time::timeout(
+        std::time::Duration::from_secs(2),
+        sqlx::query("SELECT 1").execute(&pool),
+    )
+    .await
+    {
+        Ok(Ok(_)) => StatusCode::OK,
+        _ => StatusCode::SERVICE_UNAVAILABLE,
+    }
+}
+
+async fn shutdown_signal() {
+    #[cfg(unix)]
+    {
+        if let Ok(mut terminate) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {},
+                _ = terminate.recv() => {},
+            }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
 }

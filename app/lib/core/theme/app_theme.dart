@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
@@ -29,9 +28,11 @@ abstract final class AppTheme {
     );
     return base.copyWith(
       scaffoldBackgroundColor: background,
-      textTheme: GoogleFonts.manropeTextTheme(
-        base.textTheme,
-      ).apply(bodyColor: text, displayColor: text),
+      textTheme: base.textTheme.apply(
+        fontFamily: 'Manrope',
+        bodyColor: text,
+        displayColor: text,
+      ),
       appBarTheme: AppBarThemeData(
         backgroundColor: background,
         foregroundColor: text,

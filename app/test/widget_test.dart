@@ -10,6 +10,11 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     final settings = SettingsController(preferences);
     expect(settings.themeMode, ThemeMode.dark);
+    expect(settings.playStartupAnimation, isTrue);
+    await settings.setPlayStartupAnimation(false);
+    expect(SettingsController(preferences).playStartupAnimation, isFalse);
+    await settings.setPlayStartupAnimation(true);
+    expect(SettingsController(preferences).playStartupAnimation, isTrue);
     await settings.setTheme(ThemeMode.light);
     expect(SettingsController(preferences).themeMode, ThemeMode.light);
     await settings.setTheme(ThemeMode.system);

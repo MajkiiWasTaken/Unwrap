@@ -53,7 +53,8 @@ pub async fn update(
         "UPDATE users SET display_name = $2, bio = $3,
          birthday = CASE WHEN $4::text IS NULL THEN birthday ELSE NULLIF($4, '') END
          WHERE id = $1
-         RETURNING id, email, display_name, bio, avatar_version, birthday",
+         RETURNING id, email, display_name, bio, avatar_version, birthday,
+                   (email_verified_at IS NOT NULL) AS email_verified",
     )
     .bind(user)
     .bind(name)
@@ -104,7 +105,8 @@ pub async fn upload_avatar(
 
     let updated = sqlx::query_as::<_, User>(
         "UPDATE users SET avatar_jpeg = $2, avatar_version = $3 WHERE id = $1
-         RETURNING id, email, display_name, bio, avatar_version, birthday",
+         RETURNING id, email, display_name, bio, avatar_version, birthday,
+                   (email_verified_at IS NOT NULL) AS email_verified",
     )
     .bind(user)
     .bind(bytes)
@@ -123,7 +125,8 @@ pub async fn remove_avatar(
     let user = user_id(&pool, &headers).await?;
     let updated = sqlx::query_as::<_, User>(
         "UPDATE users SET avatar_jpeg = NULL, avatar_version = NULL WHERE id = $1
-         RETURNING id, email, display_name, bio, avatar_version, birthday",
+         RETURNING id, email, display_name, bio, avatar_version, birthday,
+                   (email_verified_at IS NOT NULL) AS email_verified",
     )
     .bind(user)
     .fetch_one(&pool)

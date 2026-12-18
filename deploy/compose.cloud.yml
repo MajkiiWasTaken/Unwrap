@@ -1,0 +1,120 @@
+# Only Caddy exposes public ports. The API, database and search stay private.
+name: unwrap-cloud
+
+x-server: &server
+  image: unwrap-server:0.18.0
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile.server
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+x-database-url: &database-url
+  postgres://unwrap:${UNWRAP_DB_PASSWORD:?Set database password}@postgres:5432/unwrap
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: unwrap
+      POSTGRES_USER: unwrap
+      POSTGRES_PASSWORD: ${UNWRAP_DB_PASSWORD:?Set database password}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unwrap -d unwrap"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.58
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${UNWRAP_MEILI_KEY:?Set search key}
+      MEILI_NO_ANALYTICS: 'true'
+    volumes:
+      - meili_data:/meili_data
+
+  api:
+    <<: *server
+    environment:
+      DATABASE_URL: *database-url
+      UNWRAP_BIND: 0.0.0.0:8080
+      UNWRAP_WEB_ORIGIN: https://${UNWRAP_DOMAIN:?Set domain}
+      UNWRAP_MEILI_URL: http://meilisearch:7700
+      UNWRAP_MEILI_KEY: ${UNWRAP_MEILI_KEY:?Set search key}
+      UNWRAP_MAIL_MODE: ${UNWRAP_MAIL_MODE:-disabled}
+      UNWRAP_MAIL_SECRET: ${UNWRAP_MAIL_SECRET:?Set mail secret}
+      UNWRAP_SMTP_HOST: ${UNWRAP_SMTP_HOST:-}
+      UNWRAP_SMTP_PORT: ${UNWRAP_SMTP_PORT:-587}
+      UNWRAP_SMTP_USERNAME: ${UNWRAP_SMTP_USERNAME:-}
+      UNWRAP_SMTP_PASSWORD: ${UNWRAP_SMTP_PASSWORD:-}
+      UNWRAP_SMTP_FROM: ${UNWRAP_SMTP_FROM:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      meilisearch:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/ready', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      UNWRAP_DOMAIN: ${UNWRAP_DOMAIN:?Set domain}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../app/build/web:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+  crawler:
+    <<: *server
+    profiles: [catalog]
+    command: ["catalog-crawler", "--config", "/app/crawler.json", "--watch", "3600", "--parallel", "2"]
+    environment:
+      DATABASE_URL: *database-url
+    volumes:
+      - ./.env.catalog-crawler.json:/app/crawler.json:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  publisher:
+    <<: *server
+    profiles: [catalog]
+    command: ["python3", "/app/scripts/catalog-import.py", "--sync-crawler", "--watch", "60"]
+    environment:
+      UNWRAP_DB_HOST: postgres
+      UNWRAP_DB_PORT: '5432'
+      UNWRAP_DB_PASSWORD: ${UNWRAP_DB_PASSWORD:?Set database password}
+      UNWRAP_MEILI_URL: http://meilisearch:7700
+      UNWRAP_MEILI_KEY: ${UNWRAP_MEILI_KEY:?Set search key}
+      UNWRAP_CATALOG_LOCK: /tmp/unwrap-catalog.lock
+    depends_on:
+      api:
+        condition: service_healthy
+      crawler:
+        condition: service_started
+
+volumes:
+  pg_data:
+  meili_data:
+  caddy_data:
+  caddy_config:

@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_session.dart';
 import '../family/family_member.dart';
 import '../family/member_screen.dart';
+import '../family/family_invite_dialog.dart';
 import '../profile/profile_avatar.dart';
 
 /// Keep the homepage compact: show at most four people until expanded.
@@ -14,12 +15,14 @@ class FamilyPreview extends StatefulWidget {
     required this.families,
     required this.onManage,
     required this.onMemberClosed,
+    this.onInvite,
   });
 
   final AuthSession account;
   final List<FamilyGroup> families;
   final VoidCallback onManage;
   final VoidCallback onMemberClosed;
+  final Future<void> Function(FamilyGroup)? onInvite;
 
   @override
   State<FamilyPreview> createState() => _FamilyPreviewState();
@@ -28,6 +31,14 @@ class FamilyPreview extends StatefulWidget {
 class _FamilyPreviewState extends State<FamilyPreview> {
   String? _selectedId;
   bool _expanded = false;
+
+  Future<void> _invite(FamilyGroup family) async {
+    if (widget.onInvite != null) {
+      await widget.onInvite!(family);
+    } else {
+      await showFamilyInvite(context, widget.account, family);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,9 +105,13 @@ class _FamilyPreviewState extends State<FamilyPreview> {
                 Icons.person_add_alt_1_outlined,
                 color: theme.colorScheme.primary,
               ),
-              title: Text(l10n.familyNoOtherMembers),
-              trailing: const Icon(Icons.chevron_right, size: 18),
-              onTap: widget.onManage,
+              title: Text(
+                family.isOwner ? l10n.familyInvite : l10n.familyNoOtherMembers,
+              ),
+              trailing: family.isOwner
+                  ? const Icon(Icons.chevron_right, size: 18)
+                  : null,
+              onTap: family.isOwner ? () => _invite(family) : null,
             ),
           )
         else
@@ -116,6 +131,15 @@ class _FamilyPreviewState extends State<FamilyPreview> {
                 ],
               );
             },
+          ),
+        if (family.isOwner && members.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _invite(family),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(l10n.familyInvite),
+            ),
           ),
         if (members.length > 4)
           TextButton.icon(

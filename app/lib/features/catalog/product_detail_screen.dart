@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_session.dart';
+import '../favorites/favorite_controls.dart';
 import '../wishes/wish_photo.dart';
 import 'catalog_api.dart';
 import 'catalog_models.dart';
@@ -193,7 +194,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 icon: const Icon(Icons.open_in_new),
                 label: Text(l10n.liveOpenLink),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 10),
+              FavoriteControls(
+                key: ValueKey((widget.country, _offer.productUrl)),
+                offer: _offer,
+                country: widget.country,
+                accountToken: widget.accountToken,
+              ),
+              const SizedBox(height: 16),
               const Divider(),
               const SizedBox(height: 12),
               Text(l10n.catalogRelated, style: theme.textTheme.titleLarge),

@@ -7,6 +7,7 @@ import '../catalog/catalog_panel.dart';
 import '../family/family_panel.dart';
 import '../wishes/wish_panel.dart';
 import '../profile/profile_panel.dart';
+import '../notifications/notification_bell.dart';
 import 'home_dashboard.dart';
 
 class HomeShell extends StatefulWidget {
@@ -146,6 +147,11 @@ class _HomeShellState extends State<HomeShell> {
             letterSpacing: -1,
           ),
         ),
+        actions: [
+          if (account != null)
+            NotificationBell(key: ValueKey(account.token), account: account),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         bottom: false,

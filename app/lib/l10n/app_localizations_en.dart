@@ -177,7 +177,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteHint =>
-      'This one-time code is valid for 24 hours. Creating a new code replaces the previous one.';
+      'The one-time code is valid for 24 hours after creation. Opening the invitation does not replace it.';
 
   @override
   String get familyCopy => 'Copy code';
@@ -528,7 +528,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyManage => 'Manage';
 
   @override
-  String get familyNoOtherMembers => 'Invite your first family member.';
+  String get familyNoOtherMembers => 'No other members yet.';
 
   @override
   String get familyShowMore => 'Show more';
@@ -652,4 +652,300 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventNone => 'No occasion';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationReadAll => 'Mark all as read';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get notificationSettingsHint =>
+      'Choose which notifications to display. Your preferences sync with your account.';
+
+  @override
+  String get notificationNewWish => 'New wish';
+
+  @override
+  String get notificationSharedInvite => 'Shared wish invitation';
+
+  @override
+  String get notificationBirthdayHint => 'A reminder up to 7 days in advance.';
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String get notificationEmpty => 'No notifications.';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get favoritesLimit => 'You reached the favorites limit.';
+
+  @override
+  String get favoritesRetry => 'Try again';
+
+  @override
+  String get favoriteProduct => 'Save product';
+
+  @override
+  String get favoriteMerchant => 'Save store';
+
+  @override
+  String get favoriteProducts => 'Products';
+
+  @override
+  String get favoriteMerchants => 'Stores';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get favoriteSnapshotHint =>
+      'Price and availability reflect the time of saving.';
+
+  @override
+  String get favoritesEmpty => 'Nothing saved yet.';
+
+  @override
+  String get catalogPasteInvalid => 'Enter a valid HTTPS link.';
+
+  @override
+  String get catalogPasteHint =>
+      'Copy a product link from your browser and paste it here.';
+
+  @override
+  String get catalogPasteLink => 'Paste from clipboard';
+
+  @override
+  String get wishSearch => 'Search wishes';
+
+  @override
+  String get wishSortNewest => 'Newest';
+
+  @override
+  String get wishSortOldest => 'Oldest';
+
+  @override
+  String get wishSortName => 'By name';
+
+  @override
+  String get wishSortPriceLow => 'Price ascending';
+
+  @override
+  String get wishSortPriceHigh => 'Price descending';
+
+  @override
+  String get wishAllOccasions => 'All occasions';
+
+  @override
+  String get wishNoFilterResults => 'No wishes match your filters.';
+
+  @override
+  String get wishSortPriceHint => 'Prices are sorted within each currency.';
+
+  @override
+  String get wishPublic => 'Public · all my families';
+
+  @override
+  String get wishPublicHint =>
+      'Your wish appears in all your current and future families. Nobody outside them can see it. Choose a family for a joint wish or a specific event.';
+
+  @override
+  String get favoritePriceHistory => 'Price history';
+
+  @override
+  String get favoriteLastObserved => 'Last observed price';
+
+  @override
+  String get favoritePriceDropped => 'Cheaper than when saved';
+
+  @override
+  String get favoriteNoPriceHistory => 'No catalog price recorded yet.';
+
+  @override
+  String get favoriteHistoryHint =>
+      'Records are created on catalog updates; prices are not live.';
+
+  @override
+  String get releaseConfigurationError =>
+      'This build has no secure server configured. Contact the app administrator.';
+
+  @override
+  String get startupContinueOffline => 'Continue without signing in';
+
+  @override
+  String get authRateLimit => 'Too many attempts. Wait a little and try again.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Permanently delete your account?';
+
+  @override
+  String get accountDeleteHint =>
+      'Your profile, wishes, photos, reservations, favorites, notifications and events you created will be removed. Other family members keep their accounts and wishes.';
+
+  @override
+  String get accountDeleteSuccessors => 'Transfer families';
+
+  @override
+  String get accountDeleteSuccessorsHint =>
+      'Choose a new owner for each family with other members. Empty families are deleted.';
+
+  @override
+  String get accountDeleteEmptyFamily => 'This family will be deleted.';
+
+  @override
+  String get accountDeleteChooseOwner => 'Choose a new owner';
+
+  @override
+  String get accountDeleteConfirm =>
+      'I understand this action cannot be undone.';
+
+  @override
+  String get accountDeleteFamilyChanged =>
+      'Family membership changed. Please select the new owners again.';
+
+  @override
+  String get accountDeleted => 'Account deleted.';
+
+  @override
+  String get openSourceLicenses => 'Open-source licenses';
+
+  @override
+  String get startupAnimationSetting => 'Startup animation';
+
+  @override
+  String get startupAnimationHint =>
+      'Show the gift opening when the app launches.';
+
+  @override
+  String get startupAnimationPreview => 'Animation preview';
+
+  @override
+  String get startupAnimationReplay => 'Replay';
+
+  @override
+  String get aboutApp => 'About';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get aboutSourceCode => 'Source code';
+
+  @override
+  String get aboutReportIssue => 'Report an issue';
+
+  @override
+  String get aboutLinkUnavailable => 'Could not open the link.';
+
+  @override
+  String get familyInviteExpires => 'Valid until';
+
+  @override
+  String get familyInviteExpired => 'This code has expired.';
+
+  @override
+  String get familyNewInvite => 'New code';
+
+  @override
+  String get familyNewInviteConfirm =>
+      'Creating a new code replaces the previous one, even if it has already been sent.';
+
+  @override
+  String get familyCopyInvite => 'Copy invitation';
+
+  @override
+  String get familyInviteMessage =>
+      'Join me in Unwrap. In the Family section choose Join family and paste this invitation or enter the six-character code.';
+
+  @override
+  String get familyInviteCopied => 'Copied. You can paste it into a message.';
+
+  @override
+  String get familyClipboardUnavailable => 'Could not copy to the clipboard.';
+
+  @override
+  String get familyInviteClose => 'Close';
+
+  @override
+  String get familyPasteInvite => 'Paste invitation';
+
+  @override
+  String get familyPasteInvalid =>
+      'The clipboard does not contain a valid invitation or six-character code.';
+
+  @override
+  String get recoveryVerifyEmail => 'Verify email';
+
+  @override
+  String get recoveryVerifyHint =>
+      'Confirm that you control your email address. A verified email can be used to recover your password.';
+
+  @override
+  String get recoveryResetTitle => 'Reset password';
+
+  @override
+  String get recoveryResetHint => 'Enter the email address verified in Unwrap.';
+
+  @override
+  String get recoveryForgotPassword => 'Forgot password?';
+
+  @override
+  String get recoverySendCode => 'Send code';
+
+  @override
+  String get recoveryResend => 'Send again';
+
+  @override
+  String get recoveryCode => 'One-time code';
+
+  @override
+  String get recoveryCodeFormat => 'Enter the eight digits from the email.';
+
+  @override
+  String get recoveryVerificationRequested =>
+      'Code request accepted. Check your inbox and spam folder. The code expires after 15 minutes.';
+
+  @override
+  String get recoveryResetRequested =>
+      'If the address is verified and the request can be processed, you will receive a code. Check your spam folder too. The code expires after 15 minutes.';
+
+  @override
+  String get recoveryInvalidCode =>
+      'The code is incorrect, expired or has no attempts remaining.';
+
+  @override
+  String get recoveryMailUnavailable =>
+      'Email delivery is currently unavailable.';
+
+  @override
+  String get recoveryNewPassword => 'New password';
+
+  @override
+  String get recoveryConfirmPassword => 'Confirm new password';
+
+  @override
+  String get recoveryPasswordMismatch => 'The passwords do not match.';
+
+  @override
+  String get recoveryChangeEmail => 'Change email address';
+
+  @override
+  String get recoveryPasswordChanged =>
+      'Password changed. Sign in with your new password.';
+
+  @override
+  String get recoveryEmailVerified => 'Email verified';
+
+  @override
+  String get recoveryEmailNotVerified => 'Email is not verified yet.';
 }

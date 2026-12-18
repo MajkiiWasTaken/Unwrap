@@ -10,6 +10,7 @@ import '../family/family_member.dart';
 import 'reservation_controls.dart';
 import 'wish_editor.dart';
 import 'wish_photo.dart';
+import 'wish_list_filters.dart';
 
 enum WishFilter { mine, family, reservations }
 
@@ -22,6 +23,7 @@ class WishPanel extends StatefulWidget {
     this.memberFamilyId,
     this.eventId,
     this.eventFamilyId,
+    this.focusedWishId,
   });
 
   final AuthSession account;
@@ -30,6 +32,7 @@ class WishPanel extends StatefulWidget {
   final String? memberFamilyId;
   final String? eventId;
   final String? eventFamilyId;
+  final String? focusedWishId;
 
   @override
   State<WishPanel> createState() => _WishPanelState();
@@ -43,6 +46,16 @@ class _WishPanelState extends State<WishPanel> {
   bool _busy = false;
   bool _failed = false;
   late WishFilter _filter;
+  final _search = TextEditingController();
+  WishSort _sort = WishSort.newest;
+  String? _occasion;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   Map<String, String> get _headers => {
     'Authorization': 'Bearer ${widget.account.token}',
     'Content-Type': 'application/json',
@@ -214,6 +227,10 @@ class _WishPanelState extends State<WishPanel> {
   }
 
   bool _matchesFilter(dynamic wish) {
+    if (widget.focusedWishId != null) {
+      return wish['id'] == widget.focusedWishId;
+    }
+
     if (widget.eventId != null) {
       return wish['event_id'] == widget.eventId &&
           wish['family_id'] == widget.eventFamilyId;
@@ -222,6 +239,14 @@ class _WishPanelState extends State<WishPanel> {
     final memberId = widget.memberId;
     final familyId = widget.memberFamilyId;
     if (memberId != null && familyId != null) {
+      final isFamilyMember = _families.any(
+        (family) =>
+            family['id'] == familyId &&
+            (family['members'] as List).any(
+              (member) => member['id'] == memberId,
+            ),
+      );
+      if (!isFamilyMember) return false;
       return isMemberWish(
         wish as Map<String, dynamic>,
         memberId: memberId,
@@ -247,9 +272,32 @@ class _WishPanelState extends State<WishPanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final visible = _wishes.where(_matchesFilter);
+    final matching = _wishes
+        .where(_matchesFilter)
+        .cast<Map<String, dynamic>>()
+        .toList();
+    final occasions = <String, String>{};
+    for (final family in _families) {
+      for (final event in family['events'] as List? ?? []) {
+        if (matching.any((wish) => wish['event_id'] == event['id'])) {
+          occasions[event['id'] as String] = event['title'] as String;
+        }
+      }
+    }
+    final selectedOccasion = _occasion == '' || occasions.containsKey(_occasion)
+        ? _occasion
+        : null;
+    final visible = widget.focusedWishId != null
+        ? matching
+        : filterWishes(
+            matching,
+            query: _search.text,
+            sort: _sort,
+            occasion: selectedOccasion,
+          );
     final isMemberView = widget.memberId != null;
     final isEventView = widget.eventId != null;
+    final isFocused = widget.focusedWishId != null;
     final eventAvailable =
         !isEventView ||
         _families.any(
@@ -280,7 +328,7 @@ class _WishPanelState extends State<WishPanel> {
           ],
         ),
         const SizedBox(height: 16),
-        if (!isMemberView && !isEventView)
+        if (!isMemberView && !isEventView && !isFocused)
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -293,11 +341,87 @@ class _WishPanelState extends State<WishPanel> {
                 ChoiceChip(
                   label: Text(entry.value),
                   selected: _filter == entry.key,
-                  onSelected: (_) => setState(() => _filter = entry.key),
+                  onSelected: (_) => setState(() {
+                    _filter = entry.key;
+                    _occasion = null;
+                  }),
                 ),
             ],
           ),
-        const SizedBox(height: 24),
+        if (!isFocused && matching.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: l.wishSearch,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: l.catalogClear,
+                      onPressed: () => setState(_search.clear),
+                      icon: const Icon(Icons.clear),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 16,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              DropdownButton<WishSort>(
+                value: _sort,
+                onChanged: (value) {
+                  if (value != null) setState(() => _sort = value);
+                },
+                items: [
+                  for (final entry in {
+                    WishSort.newest: l.wishSortNewest,
+                    WishSort.oldest: l.wishSortOldest,
+                    WishSort.title: l.wishSortName,
+                    WishSort.priceAscending: l.wishSortPriceLow,
+                    WishSort.priceDescending: l.wishSortPriceHigh,
+                  }.entries)
+                    DropdownMenuItem(
+                      value: entry.key,
+                      child: Text(entry.value),
+                    ),
+                ],
+              ),
+              if (!isEventView && occasions.isNotEmpty)
+                DropdownButton<String>(
+                  value: selectedOccasion ?? 'all',
+                  onChanged: (value) => setState(() {
+                    _occasion = value == 'all' ? null : value;
+                  }),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'all',
+                      child: Text(l.wishAllOccasions),
+                    ),
+                    DropdownMenuItem(value: '', child: Text(l.eventNone)),
+                    for (final entry in occasions.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 180),
+                          child: Text(
+                            entry.value,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+          if (_sort == WishSort.priceAscending ||
+              _sort == WishSort.priceDescending)
+            Text(l.wishSortPriceHint, style: theme.textTheme.bodySmall),
+        ],
+        const SizedBox(height: 16),
         if (_busy) const LinearProgressIndicator(),
         if (_failed)
           Text(
@@ -306,7 +430,9 @@ class _WishPanelState extends State<WishPanel> {
           ),
         if (!_busy && !_failed && visible.isEmpty)
           Text(
-            _filter == WishFilter.reservations
+            matching.isNotEmpty
+                ? l.wishNoFilterResults
+                : _filter == WishFilter.reservations
                 ? l.reservationEmpty
                 : l.noWishes,
           ),
@@ -315,7 +441,9 @@ class _WishPanelState extends State<WishPanel> {
             padding: const EdgeInsets.only(bottom: 16),
             child: _card(raw as Map<String, dynamic>),
           ),
-        if (!isMemberView && (isEventView || _filter == WishFilter.mine))
+        if (!isMemberView &&
+            !isFocused &&
+            (isEventView || _filter == WishFilter.mine))
           FilledButton.icon(
             onPressed: _busy || _user == null || !eventAvailable
                 ? null
@@ -397,7 +525,9 @@ class _WishPanelState extends State<WishPanel> {
               ),
             const SizedBox(height: 8),
             Text(
-              families.isEmpty
+              w['public_shared'] == true
+                  ? l.wishPublic
+                  : families.isEmpty
                   ? l.wishPrivate
                   : families.first['name'] as String,
             ),

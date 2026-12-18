@@ -422,7 +422,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyInviteHint.
   ///
   /// In en, this message translates to:
-  /// **'This one-time code is valid for 24 hours. Creating a new code replaces the previous one.'**
+  /// **'The one-time code is valid for 24 hours after creation. Opening the invitation does not replace it.'**
   String get familyInviteHint;
 
   /// No description provided for @familyCopy.
@@ -1106,7 +1106,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyNoOtherMembers.
   ///
   /// In en, this message translates to:
-  /// **'Invite your first family member.'**
+  /// **'No other members yet.'**
   String get familyNoOtherMembers;
 
   /// No description provided for @familyShowMore.
@@ -1336,6 +1336,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No occasion'**
   String get eventNone;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationReadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationReadAll;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettings;
+
+  /// No description provided for @notificationSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which notifications to display. Your preferences sync with your account.'**
+  String get notificationSettingsHint;
+
+  /// No description provided for @notificationNewWish.
+  ///
+  /// In en, this message translates to:
+  /// **'New wish'**
+  String get notificationNewWish;
+
+  /// No description provided for @notificationSharedInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared wish invitation'**
+  String get notificationSharedInvite;
+
+  /// No description provided for @notificationBirthdayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder up to 7 days in advance.'**
+  String get notificationBirthdayHint;
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationUnread;
+
+  /// No description provided for @notificationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications.'**
+  String get notificationEmpty;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @favoritesLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the favorites limit.'**
+  String get favoritesLimit;
+
+  /// No description provided for @favoritesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get favoritesRetry;
+
+  /// No description provided for @favoriteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Save product'**
+  String get favoriteProduct;
+
+  /// No description provided for @favoriteMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'Save store'**
+  String get favoriteMerchant;
+
+  /// No description provided for @favoriteProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get favoriteProducts;
+
+  /// No description provided for @favoriteMerchants.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores'**
+  String get favoriteMerchants;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoriteSnapshotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Price and availability reflect the time of saving.'**
+  String get favoriteSnapshotHint;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @catalogPasteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTPS link.'**
+  String get catalogPasteInvalid;
+
+  /// No description provided for @catalogPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a product link from your browser and paste it here.'**
+  String get catalogPasteHint;
+
+  /// No description provided for @catalogPasteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste from clipboard'**
+  String get catalogPasteLink;
+
+  /// No description provided for @wishSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search wishes'**
+  String get wishSearch;
+
+  /// No description provided for @wishSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get wishSortNewest;
+
+  /// No description provided for @wishSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get wishSortOldest;
+
+  /// No description provided for @wishSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get wishSortName;
+
+  /// No description provided for @wishSortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price ascending'**
+  String get wishSortPriceLow;
+
+  /// No description provided for @wishSortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price descending'**
+  String get wishSortPriceHigh;
+
+  /// No description provided for @wishAllOccasions.
+  ///
+  /// In en, this message translates to:
+  /// **'All occasions'**
+  String get wishAllOccasions;
+
+  /// No description provided for @wishNoFilterResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No wishes match your filters.'**
+  String get wishNoFilterResults;
+
+  /// No description provided for @wishSortPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices are sorted within each currency.'**
+  String get wishSortPriceHint;
+
+  /// No description provided for @wishPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public · all my families'**
+  String get wishPublic;
+
+  /// No description provided for @wishPublicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wish appears in all your current and future families. Nobody outside them can see it. Choose a family for a joint wish or a specific event.'**
+  String get wishPublicHint;
+
+  /// No description provided for @favoritePriceHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Price history'**
+  String get favoritePriceHistory;
+
+  /// No description provided for @favoriteLastObserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Last observed price'**
+  String get favoriteLastObserved;
+
+  /// No description provided for @favoritePriceDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper than when saved'**
+  String get favoritePriceDropped;
+
+  /// No description provided for @favoriteNoPriceHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No catalog price recorded yet.'**
+  String get favoriteNoPriceHistory;
+
+  /// No description provided for @favoriteHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records are created on catalog updates; prices are not live.'**
+  String get favoriteHistoryHint;
+
+  /// No description provided for @releaseConfigurationError.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no secure server configured. Contact the app administrator.'**
+  String get releaseConfigurationError;
+
+  /// No description provided for @startupContinueOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without signing in'**
+  String get startupContinueOffline;
+
+  /// No description provided for @authRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a little and try again.'**
+  String get authRateLimit;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, wishes, photos, reservations, favorites, notifications and events you created will be removed. Other family members keep their accounts and wishes.'**
+  String get accountDeleteHint;
+
+  /// No description provided for @accountDeleteSuccessors.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer families'**
+  String get accountDeleteSuccessors;
+
+  /// No description provided for @accountDeleteSuccessorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new owner for each family with other members. Empty families are deleted.'**
+  String get accountDeleteSuccessorsHint;
+
+  /// No description provided for @accountDeleteEmptyFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'This family will be deleted.'**
+  String get accountDeleteEmptyFamily;
+
+  /// No description provided for @accountDeleteChooseOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new owner'**
+  String get accountDeleteChooseOwner;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand this action cannot be undone.'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteFamilyChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Family membership changed. Please select the new owners again.'**
+  String get accountDeleteFamilyChanged;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get openSourceLicenses;
+
+  /// No description provided for @startupAnimationSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Startup animation'**
+  String get startupAnimationSetting;
+
+  /// No description provided for @startupAnimationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the gift opening when the app launches.'**
+  String get startupAnimationHint;
+
+  /// No description provided for @startupAnimationPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Animation preview'**
+  String get startupAnimationPreview;
+
+  /// No description provided for @startupAnimationReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get startupAnimationReplay;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutApp;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// No description provided for @aboutSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get aboutSourceCode;
+
+  /// No description provided for @aboutReportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get aboutReportIssue;
+
+  /// No description provided for @aboutLinkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get aboutLinkUnavailable;
+
+  /// No description provided for @familyInviteExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get familyInviteExpires;
+
+  /// No description provided for @familyInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired.'**
+  String get familyInviteExpired;
+
+  /// No description provided for @familyNewInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'New code'**
+  String get familyNewInvite;
+
+  /// No description provided for @familyNewInviteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating a new code replaces the previous one, even if it has already been sent.'**
+  String get familyNewInviteConfirm;
+
+  /// No description provided for @familyCopyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy invitation'**
+  String get familyCopyInvite;
+
+  /// No description provided for @familyInviteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join me in Unwrap. In the Family section choose Join family and paste this invitation or enter the six-character code.'**
+  String get familyInviteMessage;
+
+  /// No description provided for @familyInviteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. You can paste it into a message.'**
+  String get familyInviteCopied;
+
+  /// No description provided for @familyClipboardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy to the clipboard.'**
+  String get familyClipboardUnavailable;
+
+  /// No description provided for @familyInviteClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get familyInviteClose;
+
+  /// No description provided for @familyPasteInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste invitation'**
+  String get familyPasteInvite;
+
+  /// No description provided for @familyPasteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard does not contain a valid invitation or six-character code.'**
+  String get familyPasteInvalid;
+
+  /// No description provided for @recoveryVerifyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get recoveryVerifyEmail;
+
+  /// No description provided for @recoveryVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that you control your email address. A verified email can be used to recover your password.'**
+  String get recoveryVerifyHint;
+
+  /// No description provided for @recoveryResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get recoveryResetTitle;
+
+  /// No description provided for @recoveryResetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address verified in Unwrap.'**
+  String get recoveryResetHint;
+
+  /// No description provided for @recoveryForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get recoveryForgotPassword;
+
+  /// No description provided for @recoverySendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get recoverySendCode;
+
+  /// No description provided for @recoveryResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get recoveryResend;
+
+  /// No description provided for @recoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code'**
+  String get recoveryCode;
+
+  /// No description provided for @recoveryCodeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the eight digits from the email.'**
+  String get recoveryCodeFormat;
+
+  /// No description provided for @recoveryVerificationRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Code request accepted. Check your inbox and spam folder. The code expires after 15 minutes.'**
+  String get recoveryVerificationRequested;
+
+  /// No description provided for @recoveryResetRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'If the address is verified and the request can be processed, you will receive a code. Check your spam folder too. The code expires after 15 minutes.'**
+  String get recoveryResetRequested;
+
+  /// No description provided for @recoveryInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is incorrect, expired or has no attempts remaining.'**
+  String get recoveryInvalidCode;
+
+  /// No description provided for @recoveryMailUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Email delivery is currently unavailable.'**
+  String get recoveryMailUnavailable;
+
+  /// No description provided for @recoveryNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get recoveryNewPassword;
+
+  /// No description provided for @recoveryConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get recoveryConfirmPassword;
+
+  /// No description provided for @recoveryPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get recoveryPasswordMismatch;
+
+  /// No description provided for @recoveryChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email address'**
+  String get recoveryChangeEmail;
+
+  /// No description provided for @recoveryPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with your new password.'**
+  String get recoveryPasswordChanged;
+
+  /// No description provided for @recoveryEmailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get recoveryEmailVerified;
+
+  /// No description provided for @recoveryEmailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is not verified yet.'**
+  String get recoveryEmailNotVerified;
 }
 
 class _AppLocalizationsDelegate

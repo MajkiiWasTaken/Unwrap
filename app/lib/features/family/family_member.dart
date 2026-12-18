@@ -33,12 +33,14 @@ class FamilyGroup {
     required this.name,
     required this.members,
     this.events = const [],
+    this.isOwner = false,
   });
 
   factory FamilyGroup.fromJson(Map<String, dynamic> json) {
     return FamilyGroup(
       id: json['id'] as String,
       name: json['name'] as String,
+      isOwner: json['is_owner'] == true,
       members: (json['members'] as List)
           .map(
             (member) => FamilyMember.fromJson(member as Map<String, dynamic>),
@@ -53,6 +55,7 @@ class FamilyGroup {
   final String id;
   final String name;
   final List<FamilyMember> members;
+  final bool isOwner;
   final List<FamilyEvent> events;
 
   List<FamilyMember> otherMembers(String? currentUserId) {
@@ -67,6 +70,11 @@ bool isMemberWish(
   required String memberId,
   required String familyId,
 }) {
+  // Public wishes are personal; their creator appears in every shared family.
+  // The caller must already have checked membership in the selected family.
+  if (wish['public_shared'] == true) {
+    return wish['creator_id'] == memberId;
+  }
   if (wish['family_id'] != familyId) return false;
 
   final recipients = wish['recipients'] as List;

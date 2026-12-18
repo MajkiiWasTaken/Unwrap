@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../l10n/app_localizations.dart';
 import 'auth_session.dart';
+import 'email_recovery_screen.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.register});
@@ -43,7 +45,10 @@ class _AuthScreenState extends State<AuthScreen> {
             Uri.parse(
               '$apiBase/api/v1/auth/${widget.register ? 'register' : 'login'}',
             ),
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              if (kIsWeb) 'X-Unwrap-Web': '1',
+            },
             body: jsonEncode({
               'email': _email.text.trim(),
               'password': _password.text,
@@ -55,8 +60,19 @@ class _AuthScreenState extends State<AuthScreen> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final user = data['user'] as Map<String, dynamic>;
-        await saveSession(AuthSession.fromUser(data['token'] as String, user));
+        final account = AuthSession.fromUser(data['token'] as String, user);
+        await saveSession(account);
         if (!mounted) return;
+
+        if (widget.register && !account.emailVerified) {
+          await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => EmailRecoveryScreen.verify(account: account),
+            ),
+          );
+          if (!mounted) return;
+        }
         Navigator.pop(context, true);
         return;
       }
@@ -65,6 +81,7 @@ class _AuthScreenState extends State<AuthScreen> {
           400 || 422 => 'input',
           401 => 'credentials',
           409 => 'exists',
+          429 => 'rate',
           _ => 'server',
         },
       );
@@ -73,6 +90,24 @@ class _AuthScreenState extends State<AuthScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _forgotPassword() async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EmailRecoveryScreen.reset(initialEmail: _email.text),
+      ),
+    );
+    if (!mounted || changed != true) return;
+
+    _password.clear();
+    setState(() => _error = null);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.recoveryPasswordChanged),
+      ),
+    );
   }
 
   @override
@@ -84,6 +119,7 @@ class _AuthScreenState extends State<AuthScreen> {
       'input' => l.authInvalidInput,
       'credentials' => l.authInvalidCredentials,
       'exists' => l.authEmailExists,
+      'rate' => l.authRateLimit,
       'server' => l.authServerError,
       _ => null,
     };
@@ -146,6 +182,14 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ),
                 ),
+                if (!widget.register)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _busy ? null : _forgotPassword,
+                      child: Text(l.recoveryForgotPassword),
+                    ),
+                  ),
                 if (error != null) ...[
                   const SizedBox(height: 16),
                   Text(error, style: TextStyle(color: theme.colorScheme.error)),

@@ -87,6 +87,36 @@ class LiveCatalogApi {
     return LiveCatalogPage(products, body['has_more'] == true);
   }
 
+  Future<LiveCatalogPage> searchMerchant({
+    required String merchant,
+    required String query,
+    required String country,
+    required String token,
+    int page = 0,
+  }) async {
+    final uri = Uri.parse('$apiBase/api/v1/favorites/merchant-offers').replace(
+      queryParameters: {
+        'merchant': merchant,
+        'q': query,
+        'country': country,
+        'page': '$page',
+      },
+    );
+    final response = await http
+        .get(uri, headers: {'Authorization': 'Bearer $token'})
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw const LiveCatalogException('server');
+    }
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    return LiveCatalogPage(
+      (body['products'] as List)
+          .map((item) => LiveOffer.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      body['has_more'] == true,
+    );
+  }
+
   Future<LiveOffer> preview(String url, String token) async {
     final body = await _get('preview', {'url': url}, token);
     return LiveOffer.fromJson(body);

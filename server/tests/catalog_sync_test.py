@@ -19,7 +19,7 @@ class CrawlerSyncTests(unittest.TestCase):
 
     def test_upsert_and_delete_acknowledge_exact_revisions(self):
         records = "\n".join(json.dumps(item) for item in self.changes)
-        with patch.object(CATALOG, "psql_command", return_value=["psql"]), \
+        with patch.object(CATALOG, "psql_connection", return_value=(["psql"], None)), \
                 patch.object(CATALOG.subprocess, "run") as sql:
             sql.side_effect = [Mock(stdout=records), Mock(), Mock(stdout="")]
             self.index.sync_crawler()
@@ -36,7 +36,7 @@ class CrawlerSyncTests(unittest.TestCase):
 
     def test_failed_publication_leaves_queue_unacknowledged(self):
         self.index.task.side_effect = RuntimeError("index unavailable")
-        with patch.object(CATALOG, "psql_command", return_value=["psql"]), \
+        with patch.object(CATALOG, "psql_connection", return_value=(["psql"], None)), \
                 patch.object(CATALOG.subprocess, "run") as sql:
             sql.return_value = Mock(stdout=json.dumps(self.changes[0]))
             with self.assertRaises(RuntimeError):

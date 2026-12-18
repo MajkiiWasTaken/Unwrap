@@ -34,7 +34,10 @@ pub(crate) async fn visible_to(
         FROM gift_reservation_access eligible
         LEFT JOIN gift_reservations r
             ON r.wish_id = eligible.wish_id
-            AND r.family_id = eligible.family_id
+            AND EXISTS (
+                SELECT 1 FROM gift_reservation_access buyer
+                WHERE buyer.wish_id=r.wish_id AND buyer.user_id=r.buyer_id
+            )
         WHERE eligible.wish_id = $1 AND eligible.user_id = $2
         "#,
     )
@@ -93,8 +96,25 @@ async fn lock_eligible_wish(
         return Err(unavailable());
     }
 
-    // Membership or recipients may have changed while we waited for the lock.
-    eligible_family(tx, wish, user).await
+    // Hold the relevant memberships until commit. A concurrent leave cannot
+    // remove access between this check and the reservation write.
+    let family = eligible_family(tx, wish, user).await?;
+    let members: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT m.user_id FROM family_members m JOIN wishes w ON w.id=$1
+         WHERE m.family_id=$2 AND m.user_id IN ($3,w.creator_id)
+         ORDER BY m.user_id FOR KEY SHARE OF m",
+    )
+    .bind(wish)
+    .bind(family)
+    .bind(user)
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(|_| internal())?;
+    if members.len() != 2 {
+        return Err(unavailable());
+    }
+    eligible_family(tx, wish, user).await?;
+    Ok(family)
 }
 
 pub async fn reserve(
@@ -105,6 +125,18 @@ pub async fn reserve(
     let user = user_id(&pool, &headers).await?;
     let mut tx = pool.begin().await.map_err(|_| internal())?;
     let family = lock_eligible_wish(&mut tx, wish, user).await?;
+
+    // Remove any stale claim left by concurrent membership changes.
+    sqlx::query(
+        "DELETE FROM gift_reservations g WHERE g.wish_id=$1 AND NOT EXISTS (
+            SELECT 1 FROM gift_reservation_access a
+            WHERE a.wish_id=g.wish_id AND a.user_id=g.buyer_id
+        )",
+    )
+    .bind(wish)
+    .execute(&mut *tx)
+    .await
+    .map_err(|_| internal())?;
 
     // The primary key prevents two buyers from claiming the same wish.
     let result = sqlx::query(
@@ -142,18 +174,17 @@ pub async fn mark_purchased(
 ) -> Result<StatusCode, Error> {
     let user = user_id(&pool, &headers).await?;
     let mut tx = pool.begin().await.map_err(|_| internal())?;
-    let family = lock_eligible_wish(&mut tx, wish, user).await?;
+    lock_eligible_wish(&mut tx, wish, user).await?;
 
     // Only the buyer can change their own purchase status.
     let result = sqlx::query(
         r#"
         UPDATE gift_reservations
-        SET purchased = $4
-        WHERE wish_id = $1 AND family_id = $2 AND buyer_id = $3
+        SET purchased = $3
+        WHERE wish_id = $1 AND buyer_id = $2
         "#,
     )
     .bind(wish)
-    .bind(family)
     .bind(user)
     .bind(input.purchased)
     .execute(&mut *tx)
@@ -175,17 +206,16 @@ pub async fn cancel(
 ) -> Result<StatusCode, Error> {
     let user = user_id(&pool, &headers).await?;
     let mut tx = pool.begin().await.map_err(|_| internal())?;
-    let family = lock_eligible_wish(&mut tx, wish, user).await?;
+    lock_eligible_wish(&mut tx, wish, user).await?;
 
     let result = sqlx::query(
         r#"
         DELETE FROM gift_reservations
-        WHERE wish_id = $1 AND family_id = $2 AND buyer_id = $3
+        WHERE wish_id = $1 AND buyer_id = $2
             AND NOT purchased
         "#,
     )
     .bind(wish)
-    .bind(family)
     .bind(user)
     .execute(&mut *tx)
     .await

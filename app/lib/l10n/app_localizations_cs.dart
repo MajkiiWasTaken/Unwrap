@@ -178,7 +178,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get familyInviteHint =>
-      'Jednorázový kód platí 24 hodin. Vytvořením nového zrušíš ten předchozí.';
+      'Kód je jednorázový a platí 24 hodin od vytvoření. Otevření pozvánky ho nezmění.';
 
   @override
   String get familyCopy => 'Kopírovat kód';
@@ -529,7 +529,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get familyManage => 'Spravovat';
 
   @override
-  String get familyNoOtherMembers => 'Pozvi prvního člena rodiny.';
+  String get familyNoOtherMembers => 'Zatím žádní další členové.';
 
   @override
   String get familyShowMore => 'Zobrazit více';
@@ -652,4 +652,301 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventNone => 'Bez příležitosti';
+
+  @override
+  String get notifications => 'Upozornění';
+
+  @override
+  String get notificationReadAll => 'Označit vše jako přečtené';
+
+  @override
+  String get notificationSettings => 'Nastavení upozornění';
+
+  @override
+  String get notificationSettingsHint =>
+      'Vyber typy upozornění, které chceš zobrazovat. Nastavení se synchronizuje s účtem.';
+
+  @override
+  String get notificationNewWish => 'Nové přání';
+
+  @override
+  String get notificationSharedInvite => 'Pozvánka ke společnému přání';
+
+  @override
+  String get notificationBirthdayHint => 'Připomenutí nejvýše 7 dní předem.';
+
+  @override
+  String get notificationUnread => 'Nepřečtené';
+
+  @override
+  String get notificationEmpty => 'Žádná upozornění.';
+
+  @override
+  String get favorites => 'Oblíbené';
+
+  @override
+  String get favoritesLimit => 'Dosáhl jsi limitu oblíbených.';
+
+  @override
+  String get favoritesRetry => 'Zkusit znovu';
+
+  @override
+  String get favoriteProduct => 'Uložit produkt';
+
+  @override
+  String get favoriteMerchant => 'Uložit obchod';
+
+  @override
+  String get favoriteProducts => 'Produkty';
+
+  @override
+  String get favoriteMerchants => 'Obchody';
+
+  @override
+  String get favoriteRemove => 'Odebrat z oblíbených';
+
+  @override
+  String get favoriteSnapshotHint =>
+      'Cena a dostupnost odpovídají okamžiku uložení.';
+
+  @override
+  String get favoritesEmpty => 'Zatím tu nic nemáš.';
+
+  @override
+  String get catalogPasteInvalid => 'Vlož platný odkaz HTTPS.';
+
+  @override
+  String get catalogPasteHint =>
+      'Zkopíruj odkaz na produkt z prohlížeče a vlož ho sem.';
+
+  @override
+  String get catalogPasteLink => 'Vložit ze schránky';
+
+  @override
+  String get wishSearch => 'Hledat přání';
+
+  @override
+  String get wishSortNewest => 'Nejnovější';
+
+  @override
+  String get wishSortOldest => 'Nejstarší';
+
+  @override
+  String get wishSortName => 'Podle názvu';
+
+  @override
+  String get wishSortPriceLow => 'Cena vzestupně';
+
+  @override
+  String get wishSortPriceHigh => 'Cena sestupně';
+
+  @override
+  String get wishAllOccasions => 'Všechny příležitosti';
+
+  @override
+  String get wishNoFilterResults => 'Žádné přání neodpovídá filtrům.';
+
+  @override
+  String get wishSortPriceHint => 'Ceny se řadí zvlášť podle měny.';
+
+  @override
+  String get wishPublic => 'Veřejné · všechny moje rodiny';
+
+  @override
+  String get wishPublicHint =>
+      'Přání se zobrazí ve všech rodinách, do kterých patříš, i v těch, do kterých vstoupíš později. Nikdo mimo ně ho neuvidí. Pro společné přání nebo konkrétní událost vyber rodinu.';
+
+  @override
+  String get favoritePriceHistory => 'Historie ceny';
+
+  @override
+  String get favoriteLastObserved => 'Poslední zjištěná cena';
+
+  @override
+  String get favoritePriceDropped => 'Levnější než při uložení';
+
+  @override
+  String get favoriteNoPriceHistory =>
+      'Zatím nemáme zaznamenanou cenu z katalogu.';
+
+  @override
+  String get favoriteHistoryHint =>
+      'Záznamy vznikají při aktualizaci katalogu, nejde o ceny v reálném čase.';
+
+  @override
+  String get releaseConfigurationError =>
+      'Tato verze nemá nastavený zabezpečený server. Kontaktuj správce aplikace.';
+
+  @override
+  String get startupContinueOffline => 'Pokračovat bez přihlášení';
+
+  @override
+  String get authRateLimit =>
+      'Příliš mnoho pokusů. Počkej chvíli a zkus to znovu.';
+
+  @override
+  String get accountDelete => 'Smazat účet';
+
+  @override
+  String get accountDeleteTitle => 'Trvale smazat účet?';
+
+  @override
+  String get accountDeleteHint =>
+      'Smažou se tvůj profil, přání, fotografie, rezervace, oblíbené, oznámení a události, které jsi vytvořil. Ostatní členové rodin o své účty ani přání nepřijdou.';
+
+  @override
+  String get accountDeleteSuccessors => 'Předání rodin';
+
+  @override
+  String get accountDeleteSuccessorsHint =>
+      'Vyber nového správce pro každou rodinu, ve které jsou další členové. Prázdné rodiny se smažou.';
+
+  @override
+  String get accountDeleteEmptyFamily => 'Tato rodina bude smazána.';
+
+  @override
+  String get accountDeleteChooseOwner => 'Vyber nového správce';
+
+  @override
+  String get accountDeleteConfirm => 'Rozumím, že smazání účtu nelze vrátit.';
+
+  @override
+  String get accountDeleteFamilyChanged =>
+      'Členové rodiny se změnili. Vyber prosím správce znovu.';
+
+  @override
+  String get accountDeleted => 'Účet byl smazán.';
+
+  @override
+  String get openSourceLicenses => 'Open-source licence';
+
+  @override
+  String get startupAnimationSetting => 'Úvodní animace';
+
+  @override
+  String get startupAnimationHint =>
+      'Zobrazovat rozbalení dárku při spuštění aplikace.';
+
+  @override
+  String get startupAnimationPreview => 'Náhled animace';
+
+  @override
+  String get startupAnimationReplay => 'Přehrát znovu';
+
+  @override
+  String get aboutApp => 'O aplikaci';
+
+  @override
+  String get aboutVersion => 'Verze';
+
+  @override
+  String get aboutSourceCode => 'Zdrojový kód';
+
+  @override
+  String get aboutReportIssue => 'Nahlásit problém';
+
+  @override
+  String get aboutLinkUnavailable => 'Odkaz se nepodařilo otevřít.';
+
+  @override
+  String get familyInviteExpires => 'Platí do';
+
+  @override
+  String get familyInviteExpired => 'Platnost kódu vypršela.';
+
+  @override
+  String get familyNewInvite => 'Nový kód';
+
+  @override
+  String get familyNewInviteConfirm =>
+      'Vytvořením nového kódu zrušíš ten předchozí, i pokud už byl odeslán.';
+
+  @override
+  String get familyCopyInvite => 'Kopírovat pozvánku';
+
+  @override
+  String get familyInviteMessage =>
+      'Připoj se ke mně v aplikaci Unwrap. V sekci Rodina zvol Připojit se k rodině a vlož tuto pozvánku nebo šestiznakový kód.';
+
+  @override
+  String get familyInviteCopied => 'Zkopírováno. Můžeš vložit do zprávy.';
+
+  @override
+  String get familyClipboardUnavailable => 'Kopírování se nezdařilo.';
+
+  @override
+  String get familyInviteClose => 'Zavřít';
+
+  @override
+  String get familyPasteInvite => 'Vložit pozvánku';
+
+  @override
+  String get familyPasteInvalid =>
+      'Ve schránce není platná pozvánka ani šestimístný kód.';
+
+  @override
+  String get recoveryVerifyEmail => 'Ověřit e-mail';
+
+  @override
+  String get recoveryVerifyHint =>
+      'Ověř, že máš přístup ke své e-mailové adrese. Ověřený e-mail budeš moct použít k obnovení hesla.';
+
+  @override
+  String get recoveryResetTitle => 'Obnovit heslo';
+
+  @override
+  String get recoveryResetHint => 'Zadej e-mail, který máš ověřený v Unwrap.';
+
+  @override
+  String get recoveryForgotPassword => 'Zapomněl/a jsi heslo?';
+
+  @override
+  String get recoverySendCode => 'Odeslat kód';
+
+  @override
+  String get recoveryResend => 'Odeslat znovu';
+
+  @override
+  String get recoveryCode => 'Jednorázový kód';
+
+  @override
+  String get recoveryCodeFormat => 'Zadej osm číslic z e-mailu.';
+
+  @override
+  String get recoveryVerificationRequested =>
+      'Žádost o kód přijata. Zkontroluj doručenou poštu i spam. Kód platí 15 minut.';
+
+  @override
+  String get recoveryResetRequested =>
+      'Pokud je adresa ověřená a žádost lze zpracovat, obdržíš kód. Zkontroluj i spam. Kód platí 15 minut.';
+
+  @override
+  String get recoveryInvalidCode =>
+      'Kód je nesprávný, vypršel nebo byl vyčerpán počet pokusů.';
+
+  @override
+  String get recoveryMailUnavailable =>
+      'Odesílání e-mailů momentálně není dostupné.';
+
+  @override
+  String get recoveryNewPassword => 'Nové heslo';
+
+  @override
+  String get recoveryConfirmPassword => 'Potvrď nové heslo';
+
+  @override
+  String get recoveryPasswordMismatch => 'Hesla se neshodují.';
+
+  @override
+  String get recoveryChangeEmail => 'Změnit adresu';
+
+  @override
+  String get recoveryPasswordChanged =>
+      'Heslo bylo změněno. Přihlas se novým heslem.';
+
+  @override
+  String get recoveryEmailVerified => 'E-mail ověřen';
+
+  @override
+  String get recoveryEmailNotVerified => 'E-mail zatím není ověřen.';
 }

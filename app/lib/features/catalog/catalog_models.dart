@@ -148,6 +148,19 @@ class LiveOffer {
   final String productUrl;
   final String? delivery;
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'merchant': merchant,
+    'brand': brand,
+    'price': price,
+    'price_minor': priceMinor,
+    'currency': currency,
+    'image_url': imageUrl,
+    'product_url': productUrl,
+    'delivery': delivery,
+  };
+
   Map<String, dynamic> toWishDraft(String defaultCurrency) {
     const supportedCurrencies = {'CZK', 'EUR', 'USD', 'GBP'};
     final sourceCurrency = currency?.toUpperCase();

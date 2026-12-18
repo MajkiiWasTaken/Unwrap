@@ -1,0 +1,27 @@
+{$UNWRAP_DOMAIN} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        X-Frame-Options "DENY"
+        -Server
+    }
+
+    @backend path /api/* /account/delete /account/delete.css /account/delete.js /health /ready
+    handle @backend {
+        header Cache-Control "no-store"
+        reverse_proxy api:8080
+    }
+
+    handle {
+        root * /srv
+        # The Flutter renderer and fonts are built locally, not from a CDN.
+        header {
+            Cache-Control "no-cache"
+            Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        }
+        file_server
+    }
+}

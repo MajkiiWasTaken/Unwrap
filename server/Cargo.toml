@@ -1,6 +1,6 @@
 [package]
 name = "unwrap-server"
-version = "0.10.0"
+version = "0.18.0"
 default-run = "unwrap-server"
 edition = "2024"
 
@@ -22,3 +22,5 @@ scraper = "0.22"
 robotstxt = "0.3"
 roxmltree = "0.20"
 flate2 = "1"
+hmac = "0.12"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
